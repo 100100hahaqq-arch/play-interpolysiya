@@ -1,0 +1,3454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Математика кривых — 36 игровых режимов, Теория, Подсказки и Формулы</title>
+<style>
+  :root {
+    --font-scale: 1;
+    --bg-main: #0d111c;
+    --bg-panel: #161d2e;
+    --bg-card: #111625;
+    --bg-canvas: #090d16;
+    --grid: #1a2236;
+    --axis: #475569;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --yellow: #facc15;
+    --green: #22c55e;
+    --red: #ef4444;
+    --purple: #a855f7;
+    --orange: #fb923c;
+    --btn-bg: #222e47;
+    --btn-active: #314266;
+    --btn-on-accent: #090d16;
+    --badge-bg: #1e293b;
+    --curtain: #1e293b;
+    --safe-fill: rgba(34, 197, 94, 0.12);
+    --corr-fill: rgba(56, 189, 248, 0.22);
+    --mine-fill: rgba(239, 68, 68, 0.22);
+    --node-outline: #ffffff;
+    --radius: 12px;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow-x: hidden;
+    background: var(--bg-main);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: calc(15px * var(--font-scale));
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #app {
+    min-height: 100vh;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Верхняя панель навигации */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 18px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--axis);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .topbar-left, .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .logo {
+    font-size: calc(1.2rem);
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: var(--cyan);
+  }
+
+  .screen-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--badge-bg);
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge.cyan { color: var(--cyan); }
+  .badge.yellow { color: var(--yellow); }
+  .badge.green { color: var(--green); }
+  .badge.purple { color: var(--purple); }
+  .badge.orange { color: var(--orange); }
+
+  /* Кнопки */
+  button {
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border: none;
+    border-radius: 9px;
+    padding: 7px 14px;
+    cursor: pointer;
+    background: var(--btn-bg);
+    color: var(--text);
+    transition: transform 0.08s ease, filter 0.15s ease, background 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  button:hover:not(:disabled) {
+    filter: brightness(1.12);
+    background: var(--btn-active);
+  }
+  button:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  button.btn-accent {
+    background: var(--cyan);
+    color: var(--btn-on-accent);
+  }
+  button.btn-accent:hover:not(:disabled) {
+    background: var(--cyan);
+    filter: brightness(1.08);
+  }
+  button.btn-green {
+    background: var(--green);
+    color: var(--btn-on-accent);
+  }
+  button.btn-green:hover:not(:disabled) { background: var(--green); filter: brightness(1.08); }
+  button.btn-purple {
+    background: var(--purple);
+    color: var(--btn-on-accent);
+  }
+  button.btn-purple:hover:not(:disabled) { background: var(--purple); filter: brightness(1.08); }
+  button.btn-orange {
+    background: var(--orange);
+    color: var(--btn-on-accent);
+  }
+  button.btn-orange:hover:not(:disabled) { background: var(--orange); filter: brightness(1.08); }
+  button.btn-yellow {
+    background: var(--yellow);
+    color: var(--btn-on-accent);
+  }
+  button.btn-yellow:hover:not(:disabled) { background: var(--yellow); filter: brightness(1.08); }
+  button.btn-sm {
+    padding: 5px 10px;
+    font-size: 0.82rem;
+  }
+  button.btn-lg {
+    padding: 11px 24px;
+    font-size: 1.02rem;
+  }
+
+  /* Основная область экранов */
+  .screen-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Главный экран 2x2 */
+  .home-header {
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .home-header h1 {
+    font-size: 1.55rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .home-header p {
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+
+  .home-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    max-width: 1180px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .home-card {
+    background: var(--bg-panel);
+    border: 2px solid var(--axis);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+  .home-card:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+  }
+  .home-card h2 {
+    font-size: 1.32rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .home-card .subtitle {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .home-card .desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .home-card .card-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+  }
+
+  /* Экран настроек */
+  .settings-wrap {
+    max-width: 860px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .settings-card {
+    background: var(--bg-panel);
+    border: 1.5px solid var(--axis);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .settings-card h3 {
+    font-size: 1.05rem;
+    margin-bottom: 10px;
+  }
+  .settings-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .settings-desc {
+    margin-top: 8px;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+
+  /* Экран теории */
+  .theory-layout {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 14px;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .theory-panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--axis);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .theory-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .theory-tabs button {
+    justify-content: flex-start;
+    text-align: left;
+    font-size: 0.82rem;
+    padding: 8px 10px;
+  }
+  .theory-text-box {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    background: var(--bg-card);
+    border: 1px solid var(--grid);
+    border-radius: 10px;
+    padding: 14px;
+    white-space: pre-line;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  .canvas-box {
+    flex: 1;
+    min-height: 260px;
+    position: relative;
+    background: var(--bg-canvas);
+    border: 1px solid var(--axis);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .canvas-box canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  .legend-box {
+    margin-top: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--grid);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+    white-space: pre-line;
+  }
+
+  /* Экран категорий: 2x6 = 12 карточек */
+  .cat-intro {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.86rem;
+    margin-bottom: 10px;
+  }
+  .cat-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+    max-width: 1260px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .mode-card {
+    background: var(--bg-panel);
+    border: 1.5px solid var(--axis);
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: transform 0.08s ease, filter 0.12s ease;
+    min-height: 0;
+  }
+  .mode-card:hover {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+  }
+  .mode-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .mode-card-title {
+    font-size: 0.9rem;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mode-card-bot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .mode-card-desc {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.25;
+  }
+
+  /* Экран объяснения задачи */
+  .briefing-card {
+    max-width: 880px;
+    width: 100%;
+    margin: auto;
+    background: var(--bg-panel);
+    border: 2px solid var(--cyan);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .briefing-text {
+    background: var(--bg-card);
+    border: 1px solid var(--grid);
+    border-radius: 10px;
+    padding: 18px;
+    white-space: pre-line;
+    font-size: 0.96rem;
+    line-height: 1.55;
+  }
+  .briefing-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  /* Игровой экран */
+  .game-layout {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 370px;
+    gap: 14px;
+    max-width: 1360px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .game-canvas-col {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    gap: 6px;
+  }
+  .cursor-bar {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    padding: 0 4px;
+  }
+  .game-side {
+    background: var(--bg-panel);
+    border: 1px solid var(--axis);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .help-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .help-bar button {
+    background: var(--badge-bg);
+    font-size: 0.84rem;
+    padding: 8px 6px;
+  }
+  .engine-panel {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .task-text {
+    font-size: 0.9rem;
+    line-height: 1.4;
+    white-space: pre-line;
+  }
+  .info-box {
+    background: var(--bg-card);
+    border: 1px solid var(--grid);
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    font-weight: 700;
+    white-space: pre-line;
+  }
+  .feedback-box {
+    flex: 1;
+    min-height: 76px;
+    background: var(--bg-card);
+    border: 1px solid var(--grid);
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-size: 0.86rem;
+    color: var(--muted);
+    white-space: pre-line;
+    line-height: 1.4;
+    overflow-y: auto;
+  }
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .input-row label {
+    font-weight: 700;
+    font-size: 0.92rem;
+    white-space: nowrap;
+  }
+  .input-row input[type="text"],
+  .input-row input[type="number"] {
+    flex: 1;
+    min-width: 0;
+    background: var(--bg-canvas);
+    color: var(--yellow);
+    border: 1px solid var(--axis);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    font-weight: 700;
+    outline: none;
+  }
+  .input-row input:focus {
+    border-color: var(--cyan);
+  }
+  .btn-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .deg-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+  }
+  .deg-grid button {
+    padding: 7px 2px;
+    font-size: 0.84rem;
+  }
+  .radio-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .radio-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--grid);
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+  .radio-item input {
+    accent-color: var(--orange);
+    cursor: pointer;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--green);
+    cursor: pointer;
+  }
+
+  /* Модальное окно формулы */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.68);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal {
+    max-width: 680px;
+    width: 100%;
+    max-height: 90vh;
+    background: var(--bg-panel);
+    border: 2px solid var(--purple);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-header {
+    padding: 14px 18px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--grid);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-header h3 {
+    color: var(--purple);
+    font-size: 1.08rem;
+  }
+  .modal-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal-section-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .modal-code {
+    background: var(--bg-card);
+    border: 1px solid var(--grid);
+    border-radius: 9px;
+    padding: 12px;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    white-space: pre-wrap;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .modal-footer {
+    padding: 12px 18px;
+    border-top: 1px solid var(--grid);
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  /* Адаптивность для узких экранов */
+  @media (max-width: 960px) {
+    #app { height: auto; min-height: 100vh; overflow-y: auto; }
+    .home-grid, .theory-layout, .game-layout, .cat-grid, .settings-row {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto;
+    }
+    .canvas-box { min-height: 320px; }
+    .game-side { overflow-y: visible; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+"use strict";
+
+/* ==================== МАТЕМАТИЧЕСКОЕ ЯДРО ==================== */
+
+function lagrangeInterpolate(points, x) {
+  const n = points.length;
+  if (n === 0) return 0;
+  let total = 0;
+  for (let i = 0; i < n; i++) {
+    const [xi, yi] = points[i];
+    let term = yi;
+    for (let j = 0; j < n; j++) {
+      if (i !== j) {
+        const denom = xi - points[j][0];
+        if (Math.abs(denom) < 1e-9) continue;
+        term *= (x - points[j][0]) / denom;
+      }
+    }
+    total += term;
+  }
+  return total;
+}
+
+function piecewiseLinearInterpolate(points, x) {
+  const pts = [...points].sort((a, b) => a[0] - b[0]);
+  if (pts.length < 2 || x < pts[0][0] || x > pts[pts.length - 1][0]) return null;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i];
+    const [x1, y1] = pts[i + 1];
+    if (x >= x0 && x <= x1) {
+      if (Math.abs(x1 - x0) < 1e-9) return y0;
+      return y0 + (y1 - y0) * (x - x0) / (x1 - x0);
+    }
+  }
+  return null;
+}
+
+function computeNaturalSpline(points) {
+  const pts = [...points].sort((a, b) => a[0] - b[0]);
+  const n = pts.length;
+  if (n < 3) return { pts, M: new Array(n).fill(0) };
+  const h = [];
+  for (let i = 0; i < n - 1; i++) {
+    const hi = pts[i + 1][0] - pts[i][0];
+    if (Math.abs(hi) < 1e-9) return { pts, M: new Array(n).fill(0) };
+    h.push(hi);
+  }
+  const m = n - 2;
+  const a = new Array(m);
+  const b = new Array(m);
+  const c = new Array(m);
+  const d = new Array(m);
+  for (let i = 0; i < m; i++) {
+    a[i] = h[i];
+    b[i] = 2 * (h[i] + h[i + 1]);
+    c[i] = h[i + 1];
+    d[i] = 6 * ((pts[i + 2][1] - pts[i + 1][1]) / h[i + 1] - (pts[i + 1][1] - pts[i][1]) / h[i]);
+  }
+  // Метод прогонки Томаса
+  for (let i = 1; i < m; i++) {
+    const w = a[i] / b[i - 1];
+    b[i] -= w * c[i - 1];
+    d[i] -= w * d[i - 1];
+  }
+  const mIn = new Array(m);
+  mIn[m - 1] = d[m - 1] / b[m - 1];
+  for (let i = m - 2; i >= 0; i--) {
+    mIn[i] = (d[i] - c[i] * mIn[i + 1]) / b[i];
+  }
+  return { pts, M: [0, ...mIn, 0] };
+}
+
+function evalNaturalSpline(spline, x) {
+  const { pts, M } = spline;
+  const n = pts.length;
+  if (n < 2 || x < pts[0][0] || x > pts[n - 1][0]) return null;
+  if (n === 2) return piecewiseLinearInterpolate(pts, x);
+  for (let i = 0; i < n - 1; i++) {
+    const [x0, y0] = pts[i];
+    const [x1, y1] = pts[i + 1];
+    if (x >= x0 && x <= x1) {
+      const h = x1 - x0;
+      if (Math.abs(h) < 1e-9) return y0;
+      const dx1 = x1 - x;
+      const dx0 = x - x0;
+      return (
+        (M[i] * dx1 * dx1 * dx1 + M[i + 1] * dx0 * dx0 * dx0) / (6 * h) +
+        (y0 / h - M[i] * h / 6) * dx1 +
+        (y1 / h - M[i + 1] * h / 6) * dx0
+      );
+    }
+  }
+  return null;
+}
+
+function olsPolyFit(points, degree) {
+  if (!points.length) return [0];
+  const deg = Math.max(0, Math.min(degree, points.length - 1));
+  const m = deg + 1;
+  const A = Array.from({ length: m }, () => new Array(m).fill(0));
+  const B = new Array(m).fill(0);
+
+  for (const [x, y] of points) {
+    const xp = new Array(2 * deg + 1).fill(1);
+    for (let p = 1; p <= 2 * deg; p++) xp[p] = xp[p - 1] * x;
+    for (let r = 0; r < m; r++) {
+      B[r] += xp[r] * y;
+      for (let c = 0; c < m; c++) A[r][c] += xp[r + c];
+    }
+  }
+  for (let i = 0; i < m; i++) A[i][i] += 1e-9;
+
+  // Метод Гаусса с выбором главного элемента
+  for (let col = 0; col < m; col++) {
+    let pivot = col;
+    for (let r = col + 1; r < m; r++) {
+      if (Math.abs(A[r][col]) > Math.abs(A[pivot][col])) pivot = r;
+    }
+    [A[col], A[pivot]] = [A[pivot], A[col]];
+    [B[col], B[pivot]] = [B[pivot], B[col]];
+    const div = A[col][col];
+    if (Math.abs(div) < 1e-12) continue;
+    for (let c = col; c < m; c++) A[col][c] /= div;
+    B[col] /= div;
+    for (let r = 0; r < m; r++) {
+      if (r !== col && Math.abs(A[r][col]) > 1e-12) {
+        const factor = A[r][col];
+        for (let c = col; c < m; c++) A[r][c] -= factor * A[col][c];
+        B[r] -= factor * B[col];
+      }
+    }
+  }
+  return B;
+}
+
+function evalPoly(coeffs, x) {
+  let res = 0;
+  for (let i = coeffs.length - 1; i >= 0; i--) {
+    res = res * x + coeffs[i];
+  }
+  return res;
+}
+
+function findInverseLagrange(points, targetY, xLow, xHigh) {
+  let fLo = lagrangeInterpolate(points, xLow) - targetY;
+  let fHi = lagrangeInterpolate(points, xHigh) - targetY;
+  if (fLo * fHi > 0) return null;
+  let lo = xLow, hi = xHigh;
+  for (let i = 0; i < 60; i++) {
+    const mid = 0.5 * (lo + hi);
+    const fMid = lagrangeInterpolate(points, mid) - targetY;
+    if (Math.abs(fMid) < 1e-7) return mid;
+    if (fLo * fMid <= 0) {
+      hi = mid; fHi = fMid;
+    } else {
+      lo = mid; fLo = fMid;
+    }
+  }
+  return 0.5 * (lo + hi);
+}
+
+/* ==================== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ==================== */
+
+const randInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const randFloat = (a, b) => a + Math.random() * (b - a);
+const randChoice = arr => arr[Math.floor(Math.random() * arr.length)];
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const round2 = v => Math.round(v * 100) / 100;
+const fmt = v => {
+  const r = Math.round(v * 100) / 100;
+  return Number.isInteger(r) ? String(r) : r.toFixed(2);
+};
+const fmtG = v => {
+  const r = Math.round(v * 100) / 100;
+  return String(r);
+};
+const fmtSign = v => (v >= 0 ? "+" : "") + v.toFixed(2);
+
+function sampleUnique(arr, k) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.slice(0, k);
+}
+
+function range(start, stop, step = 1) {
+  const out = [];
+  for (let v = start; v < stop; v += step) out.push(v);
+  return out;
+}
+
+function rungeFn(x) {
+  return 7.5 / (1 + 0.35 * x * x) - 2.0;
+}
+
+/* ==================== ТЕМЫ, СЛОЖНОСТЬ, ШРИФТЫ, РАНГИ ==================== */
+
+const THEMES = {
+  dark: {
+    name: "Тёмная (Космос)",
+    bg_main: "#0d111c", bg_panel: "#161d2e", bg_card: "#111625", bg_canvas: "#090d16",
+    grid: "#1a2236", axis: "#475569", text: "#f1f5f9", muted: "#94a3b8",
+    cyan: "#38bdf8", yellow: "#facc15", green: "#22c55e", red: "#ef4444",
+    purple: "#a855f7", orange: "#fb923c", btn_bg: "#222e47", btn_active: "#314266",
+    btn_on_accent: "#090d16", badge_bg: "#1e293b", curtain: "#1e293b",
+    safe_fill: "rgba(34, 197, 94, 0.14)", corr_fill: "rgba(56, 189, 248, 0.24)",
+    mine_fill: "rgba(239, 68, 68, 0.25)", node_outline: "#ffffff",
+  },
+  light: {
+    name: "Светлая (Бумага)",
+    bg_main: "#e2e8f0", bg_panel: "#f8fafc", bg_card: "#ffffff", bg_canvas: "#ffffff",
+    grid: "#e2e8f0", axis: "#64748b", text: "#0f172a", muted: "#475569",
+    cyan: "#0284c7", yellow: "#d97706", green: "#16a34a", red: "#dc2626",
+    purple: "#7c3aed", orange: "#ea580c", btn_bg: "#cbd5e1", btn_active: "#94a3b8",
+    btn_on_accent: "#ffffff", badge_bg: "#e2e8f0", curtain: "#cbd5e1",
+    safe_fill: "rgba(22, 163, 74, 0.16)", corr_fill: "rgba(2, 132, 199, 0.20)",
+    mine_fill: "rgba(220, 38, 38, 0.20)", node_outline: "#0f172a",
+  },
+  matrix: {
+    name: "Изумрудная матрица",
+    bg_main: "#06110e", bg_panel: "#0d211b", bg_card: "#081713", bg_canvas: "#040c0a",
+    grid: "#122e26", axis: "#346858", text: "#ecfdf5", muted: "#6ee7b7",
+    cyan: "#2dd4bf", yellow: "#fbbf24", green: "#10b981", red: "#f43f5e",
+    purple: "#c084fc", orange: "#fb923c", btn_bg: "#15362c", btn_active: "#1f4d3f",
+    btn_on_accent: "#040c0a", badge_bg: "#133329", curtain: "#133329",
+    safe_fill: "rgba(16, 185, 129, 0.16)", corr_fill: "rgba(45, 212, 191, 0.22)",
+    mine_fill: "rgba(244, 63, 94, 0.25)", node_outline: "#ecfdf5",
+  },
+};
+
+const DIFFICULTIES = {
+  easy: {
+    name: "Лёгкая",
+    desc: "Широкий допуск точности, простые координаты и больше времени/пространства для манёвра.",
+    scoreMult: 0.8,
+    tolMult: 1.45,
+  },
+  normal: {
+    name: "Средняя",
+    desc: "Сбалансированный режим со стандартными требованиями к точности и скорости.",
+    scoreMult: 1.0,
+    tolMult: 1.0,
+  },
+  hard: {
+    name: "Сложная",
+    desc: "Дробные координаты, строгий допуск точности, больше препятствий и +50% к награде.",
+    scoreMult: 1.5,
+    tolMult: 0.65,
+  },
+};
+
+const FONT_SIZES = {
+  small: { name: "Маленький", scale: 0.90 },
+  medium: { name: "Средний", scale: 1.00 },
+  large: { name: "Крупный", scale: 1.13 },
+};
+
+const RANKS = [
+  [0, "Новичок сетки"],
+  [350, "Линейный практик"],
+  [900, "Аналитик кривых"],
+  [1700, "Мастер Лагранжа"],
+  [2800, "Архитектор сплайнов"],
+  [4200, "Гроссмейстер прогнозов"],
+];
+
+const THEORY_TOPICS = [
+  {
+    id: "overview",
+    title: "1. В чём разница трёх методов?",
+    demo: "overview",
+    text:
+      "Когда известно несколько дискретных измерений (xᵢ, yᵢ), для восстановления зависимости и прогнозирования используют три фундаментальных подхода:\n\n" +
+      "• ИНТЕРПОЛЯЦИЯ — построение функции, проходящей СТРОГО через все заданные узлы внутри отрезка [x₀, xₙ]. Применяется для точных таблиц, траекторий и CAD-поверхностей.\n\n" +
+      "• АППРОКСИМАЦИЯ — подбор гладкой кривой, проходящей РЯДОМ с точками с минимальной суммарной ошибкой (МНК). Незаменима при работе с шумными экспериментальными данными.\n\n" +
+      "• ЭКСТРАПОЛЯЦИЯ — продолжение зависимости ЗА ПРЕДЕЛЫ известного интервала (x < x₀ или x > xₙ) для прогнозирования будущего поведения системы."
+  },
+  {
+    id: "interp_theory",
+    title: "2. Интерполяция: Лагранж и Сплайны",
+    demo: "interp",
+    text:
+      "Основные методы интерполяции по n+1 узлам:\n\n" +
+      "1) Линейная и кусочно-линейная (2+ узла):\n" +
+      "   y(x) = y₀ + (y₁ − y₀) · (x − x₀) / (x₁ − x₀)\n\n" +
+      "2) Полином Лагранжа степени n:\n" +
+      "   P(x) = Σ yᵢ · Lᵢ(x),   где  Lᵢ(x) = Π (x − xⱼ) / (xᵢ − xⱼ)  (j ≠ i).\n\n" +
+      "3) Феномен Рунге и Кубические сплайны:\n" +
+      "   На равномерной сетке полином высокой степени начинает сильно раскачиваться у краёв отрезка. Это устраняют натуральные кубические сплайны (гладкая склейка кубических дуг) или сгущение узлов к краям (узлы Чебышёва)."
+  },
+  {
+    id: "approx_theory",
+    title: "3. Аппроксимация, МНК и R²",
+    demo: "approx",
+    text:
+      "Если данные содержат случайный шум приборов, кривая не должна проходить через каждую точку:\n\n" +
+      "• Метод наименьших квадратов (МНК):\n" +
+      "  Минимизирует сумму квадратов вертикальных невязок:  S = Σ (yᵢ − φ(xᵢ))² → min.\n" +
+      "  Прямая МНК всегда проходит через центр масс облака точек (x̄, ȳ).\n\n" +
+      "• Коэффициент детерминации R² ∈ [0, 1]:\n" +
+      "  Показывает, какая доля разброса данных объясняется моделью (R² ≈ 1 — почти идеальная линия).\n\n" +
+      "• Переобучение и выбросы:\n" +
+      "  Полином слишком высокой степени запоминает шум, а единичные грубые выбросы сильно перекашивают прямую МНК (для защиты применяют L1-метрику или фильтрацию аномалий)."
+  },
+  {
+    id: "extrap_theory",
+    title: "4. Экстраполяция и горизонт доверия",
+    demo: "extrap",
+    text:
+      "Экстраполяция вычисляет значения за пределами известных замеров:\n\n" +
+      "• Почему прогноз сложнее интерполяции?\n" +
+      "  Внутри интервала кривая зажата между узлами с двух сторон. Снаружи опоры нет, поэтому даже малая погрешность измерений быстро нарастает с удалением Δx.\n\n" +
+      "• Правила надёжного прогнозирования:\n" +
+      "  1. Не использовать полиномы высокой степени (d ≥ 4) — за границей отрезка старший член aₙ·xⁿ уводит кривую в бесконечность.\n" +
+      "  2. Учитывать физику процесса (линейный тренд, ускорение, насыщение/асимптоту).\n" +
+      "  3. Задавать расширяющийся доверительный коридор [ŷ − Δ, ŷ + Δ]."
+  }
+];
+
+/* ==================== 36 РЕЖИМОВ ==================== */
+
+const MODES_CONFIG = {
+  interp: [
+    { id: "i_01_linear", engine: "sniper", params: { n: 2, method: "lagrange", inverse: false },
+      title: "1. Снайпер линейной сетки", badge: "2 узла • Прямая",
+      short: "Найдите значение y(x) на отрезке, соединяющем два известных узла.",
+      explanation: "Линейная интерполяция соединяет два узла прямой линией: y(x) = y₀ + (y₁−y₀)·(x−x₀)/(x₁−x₀).\n\nКликните на жёлтую вертикальную линию, подвиньте стрелками ↑/↓ или введите число y вручную и нажмите Enter." },
+    { id: "i_02_quad", engine: "sniper", params: { n: 3, method: "lagrange", inverse: false },
+      title: "2. Парабола Лагранжа", badge: "3 узла • Степень 2",
+      short: "Восстановите высоту квадратичной параболы по трём опорным точкам.",
+      explanation: "Через любые три точки с разными X проходит единственная парабола P₂(x).\n\nОцените кривизну по среднему узлу и поставьте маркер на жёлтой линии x = x_цель." },
+    { id: "i_03_cubic", engine: "sniper", params: { n: 4, method: "lagrange", inverse: false },
+      title: "3. Кубический вызов", badge: "4 узла • Степень 3",
+      short: "Предскажите ход полинома 3-й степени с точкой перегиба.",
+      explanation: "Полином Лагранжа 3-й степени по 4 узлам может менять направление выпуклости (иметь S-образный перегиб).\n\nПоставьте прицел на жёлтой линии в точке прохождения кривой." },
+    { id: "i_04_inverse", engine: "sniper", params: { n: 3, method: "lagrange", inverse: true },
+      title: "4. Обратный локатор X(Y)", badge: "Обратная задача",
+      short: "Найдите координату x, в которой кривая пересечёт заданный уровень y.",
+      explanation: "В обратной интерполяции известна целевая высота y, а найти нужно аргумент x (решить уравнение P(x) = y).\n\nПеремещайте маркер по жёлтой горизонтальной линии или стрелками ← / →." },
+    { id: "i_05_piecewise", engine: "sniper", params: { n: 5, method: "piecewise", inverse: false },
+      title: "5. Кусочно-линейный маршрут", badge: "5 узлов • Ломаная",
+      short: "Вычислите значение на ломаной линии между соседними узлами.",
+      explanation: "В инженерных таблицах и CAD-профилях часто используют кусочно-линейную интерполяцию: значение зависит только от двух ближайших соседних узлов слева и справа от x." },
+    { id: "i_06_spline", engine: "sniper", params: { n: 5, method: "spline", inverse: false },
+      title: "6. Кубический сплайн", badge: "5 узлов • Сплайн C²",
+      short: "Предскажите точку на плавном натуральном кубическом сплайне.",
+      explanation: "Натуральный кубический сплайн стыкует кубические параболы между соседними узлами так, чтобы первая и вторая производные были непрерывны — кривая получается максимально плавной." },
+    { id: "i_07_blitz", engine: "blitz", params: { domain: "interp" },
+      title: "7. Блиц-интерполятор 45 сек", badge: "Аркада на время ⚡",
+      short: "Решите максимум задач по интерполяции за 45 секунд (+3 с за снайперский выстрел).",
+      explanation: "Скоростной марафон! На серию задач даётся 45 секунд. Точные попадания добавляют +3.0 с (или +1.5 с) времени и увеличивают серию комбо." },
+    { id: "i_08_stars", engine: "engineer", params: { stars: 3, mines: 0 },
+      title: "8. Инженер траекторий: Звёзды", badge: "Конструктор кривых",
+      short: "Перетаскивайте свободные узлы, чтобы полином собрал все звёзды.",
+      explanation: "Сдвиг одного узла перестраивает весь полином Лагранжа.\n\nПеретаскивайте мышью 2 оранжевых узла (✥), пока фиолетовая кривая не пройдёт через все 3 золотые звёзды (они загорятся зелёным)." },
+    { id: "i_09_mines", engine: "engineer", params: { stars: 3, mines: 3 },
+      title: "9. Инженер траекторий: Минное поле", badge: "Конструктор + мины ☢",
+      short: "Проведите полином через все звёзды, не задев ни одной красной мины.",
+      explanation: "Усложнённая задача проектирования траектории: кривая обязана пройти через все 3 звезды ★ и при этом обойти все 3 красные мины ☢." },
+    { id: "i_10_runge", engine: "runge", params: {},
+      title: "10. Укротитель феномена Рунге", badge: "Узлы Чебышёва",
+      short: "Сгустите узлы к краям отрезка [-8; +8], чтобы погасить краевые выбросы.",
+      explanation: "На равномерной сетке полином 6-й степени на функции f(x) = 7.5/(1 + 0.35x²) − 2 сильно раскачивается у границ.\n\nСдвигайте внутренние оранжевые узлы по X ближе к краям -8 и +8 (как узлы Чебышёва), чтобы вся кривая вошла в зелёный коридор!" },
+    { id: "i_11_missing", engine: "missing_node", params: {},
+      title: "11. Восстановление битого узла", badge: "Обратный синтез",
+      short: "Подберите высоту потерянного узла так, чтобы кривая попала в зелёную цель.",
+      explanation: "Один из узлов таблицы был повреждён. Перетаскивайте оранжевый узел вверх/вниз по вертикали, пока интерполяционный полином не пройдёт точно через зелёную мишень." },
+    { id: "i_12_extremum", engine: "extremum", params: {},
+      title: "12. Охотник за экстремумом", badge: "Поиск вершины",
+      short: "Найдите точку максимума или минимума интерполяционной параболы.",
+      explanation: "По трём узлам проходит парабола, имеющая вершину (максимум или минимум) внутри отрезка.\n\nКликните в ту точку графика, где находится экстремум этой параболы." },
+  ],
+  approx: [
+    { id: "a_01_ols", engine: "ols_line", params: { metric: "L2", drift: false },
+      title: "1. Лазер МНК: Прямая", badge: "Сумма квадратов S",
+      short: "Настройте прямую y = kx + b двумя ручками, минимизируя сумму квадратов невязок.",
+      explanation: "Метод наименьших квадратов (МНК) минимизирует сумму квадратов вертикальных отклонений S = Σ (yᵢ − ŷᵢ)².\n\nПеретаскивайте две оранжевые ручки прямой и добейтесь минимального значения S." },
+    { id: "a_02_l1", engine: "ols_line", params: { metric: "L1", drift: false },
+      title: "2. Абсолютные отклонения L1", badge: "Робастная метрика",
+      short: "Минимизируйте сумму модулей отклонений Σ |yᵢ − ŷᵢ| при наличии выброса.",
+      explanation: "В отличие от квадратов ошибок, сумма модулей отклонений (L1-регрессия) устойчива к одиночным выбросам.\n\nНастройте прямую так, чтобы сумма длин невязок L1 стала минимальной." },
+    { id: "a_03_centroid", engine: "centroid", params: {},
+      title: "3. Магнит центроида", badge: "Геометрия МНК",
+      short: "Найдите центр масс облака точек (x̄, ȳ), через который проходит прямая МНК.",
+      explanation: "Фундаментальная теорема МНК: оптимальная линия регрессии всегда проходит через центр тяжести (среднее арифметическое координат) всех точек (x̄, ȳ).\n\nПеретащите оранжевый магнит в центр масс облака!" },
+    { id: "a_04_parabola", engine: "ols_parabola", params: {},
+      title: "4. Параболическая регрессия", badge: "Квадратичный МНК",
+      short: "Подгоните квадратичную кривую тремя ручками к зашумлённой дуге.",
+      explanation: "Когда данные образуют плавную дугу с шумом, прямая даёт большую ошибку.\n\nПеретаскивайте 3 оранжевые ручки при x = -6, 0 и +6, чтобы минимизировать сумму квадратов ошибок параболы." },
+    { id: "a_05_outliers", engine: "outliers", params: { outliers: 3, noise: 0.35 },
+      title: "5. Охотник за выбросами", badge: "Очистка данных",
+      short: "Найдите и отключите 3 грубых выброса, искажающих линию тренда.",
+      explanation: "Грубые сбои датчиков сильно притягивают прямую МНК.\n\nКликайте по аномальным точкам, чтобы исключить/вернуть их (исключённые становятся красными с крестиком), а прямая и RMSE пересчитываются мгновенно." },
+    { id: "a_06_hard_outliers", engine: "outliers", params: { outliers: 4, noise: 0.65 },
+      title: "6. Двойной фильтр помех", badge: "Сложная фильтрация",
+      short: "Отделите 4 скрытых выброса от повышенного шума измерений.",
+      explanation: "В этом режиме шум измерений выше (0.65), а выбросов сразу 4. Внимательно следите за поведением прямой МНК и ошибкой RMSE при отключении точек." },
+    { id: "a_07_underfit", engine: "degree", params: { mode: "underfit" },
+      title: "7. Детектор недообучения", badge: "Сложность модели",
+      short: "Подберите степень полинома d ∈ {1,2,3,5,7} для нелинейного закона.",
+      explanation: "Если истинная зависимость изогнута (степень 2 или 3), прямая линия (d = 1) систематически ошибается — это недообучение (underfitting).\n\nВыберите степень полинома, раскрывающую форму сигнала." },
+    { id: "a_08_overfit", engine: "degree", params: { mode: "overfit" },
+      title: "8. Ловушка переобучения", badge: "Overfitting",
+      short: "Не дайте полиному высокой степени запомнить случайный шум.",
+      explanation: "При d = 7 ошибка на обучающих точках падает почти до нуля, но между точками кривая дико извивается (переобучение).\n\nВыберите простую степень, которая лучше сработает на скрытых контрольных точках!" },
+    { id: "a_09_balance", engine: "degree", params: { mode: "balance" },
+      title: "9. Баланс модели", badge: "Тест-контроль",
+      short: "Найдите оптимальную степень d ∈ {1,2,3,5,7} для зашумлённого сигнала.",
+      explanation: "Универсальный тест на выбор модели: сравните поведение кривых разных степеней и проверьте выбранную модель на скрытой проверочной выборке." },
+    { id: "a_10_drift", engine: "ols_line", params: { metric: "L2", drift: true },
+      title: "10. Калибровка датчика с дрейфом", badge: "Инженерная задача",
+      short: "Восстановите линейную характеристику прибора с нарастающим шумом по X.",
+      explanation: "Погрешность датчика увеличивается с ростом X (гетероскедастичность). Проведите линию тренда через центр расширяющегося веера точек." },
+    { id: "a_11_blitz", engine: "blitz", params: { domain: "approx" },
+      title: "11. Блиц-аппроксиматор 45 сек", badge: "Аркада на время ⚡",
+      short: "Быстро предсказывайте высоту прямой МНК на зашумлённых облаках.",
+      explanation: "За 45 секунд нужно оценить как можно больше зашумлённых наборов точек и указать высоту линии тренда на жёлтой отметке x." },
+    { id: "a_12_r2", engine: "r2_guess", params: {},
+      title: "12. Угадай R²", badge: "Детерминация",
+      short: "Оцените коэффициент детерминации R² ∈ [0.00, 1.00] по разбросу точек.",
+      explanation: "Коэффициент R² показывает качество линейной аппроксимации: R² = 1.00 — все точки строго на прямой; R² ≈ 0.00 — полный хаос.\n\nВыставьте оценку R² ползунком." },
+  ],
+  extrap: [
+    { id: "e_01_linear", engine: "rocket", params: { quad: false, far: false },
+      title: "1. Линейный горизонт", badge: "Равномерный тренд",
+      short: "Перехватите зонд с постоянной скоростью на выходе из зоны потери сигнала.",
+      explanation: "Слева видны 4 маяка равномерного движения зонда. Справа — зона потери связи.\n\nУстановите голубой щит на жёлтой границе и нажмите «Запустить зонд 🚀»." },
+    { id: "e_02_quad", engine: "rocket", params: { quad: true, far: false },
+      title: "2. Баллистика ускорения", badge: "Квадратичный тренд",
+      short: "Учтите ускорение зонда на параболической траектории.",
+      explanation: "Зонд движется с постоянным ускорением (траектория — парабола). Оцените изменение наклона между маяками и выставьте щит на нужную высоту." },
+    { id: "e_03_backcast", engine: "sniper", params: { n: 3, method: "lagrange", inverse: false, backcast: true },
+      title: "3. Обратная экстраполяция в прошлое", badge: "Прогноз влево x < x₀",
+      short: "Восстановите исходную точку запуска слева от известных замеров.",
+      explanation: "Экстраполяция работает в обе стороны: по имеющимся замерам можно восстановить начальное состояние системы в прошлом (при x < x₀, слева от первого узла)." },
+    { id: "e_04_far", engine: "rocket", params: { quad: true, far: true },
+      title: "4. Перехват с упреждением", badge: "Дальний горизонт x = +6",
+      short: "Сделайте дальний прогноз траектории через широкий участок тумана.",
+      explanation: "Зона потери сигнала увеличена до x = +6. На дальнем расстоянии даже небольшая ошибка в оценке кривизны сильно смещает точку выхода зонда!" },
+    { id: "e_05_curtain", engine: "curtain", params: { scenario: "trend" },
+      title: "5. Шторка будущего: Тренд", badge: "Выбор модели",
+      short: "Сравните 3 модели на прошлом участке и откройте шторку будущего.",
+      explanation: "Примерьте линейную, квадратичную модель и полином 5-й степени на левом участке истории, затем выберите модель, которая даст точный прогноз при x > 0." },
+    { id: "e_06_trap5", engine: "curtain", params: { scenario: "trap5" },
+      title: "6. Ловушка полинома 5-й степени", badge: "Устойчивость прогноза",
+      short: "Не попадитесь на идеальную подгонку прошлого полиномом высокой степени.",
+      explanation: "Полином 5-й степени красиво огибает шумные точки в прошлом, но сразу за x = 0 его старший член x⁵ улетает в бесконечность. Выберите устойчивый тренд!" },
+    { id: "e_07_exp", engine: "curtain", params: { scenario: "exp" },
+      title: "7. Экспоненциальный разгон", badge: "Нелинейный рост",
+      short: "Распознайте лавинообразное ускорение процесса за шторкой будущего.",
+      explanation: "В цепных реакциях и вирусном росте скорость увеличения постоянно растёт. Сравните линейный, квадратичный и экспоненциальный прогнозы!" },
+    { id: "e_08_sat", engine: "curtain", params: { scenario: "sat" },
+      title: "8. Затухание и насыщение", badge: "Выход на плато",
+      short: "Определите момент, когда рост замедляется и выходит на асимптоту.",
+      explanation: "Многие физические и технические процессы (заряд конденсатора, нагрев) сначала быстро растут, а затем выходят на горизонтальное плато насыщения." },
+    { id: "e_09_corridor", engine: "corridor", params: { far: false },
+      title: "9. Горизонт доверия ±Δ", badge: "Коридор прогноза",
+      short: "Задайте центр прогноза и ширину доверительного интервала ±Δ.",
+      explanation: "Инженерный прогноз сопровождается доверительным коридором [ŷ − Δ, ŷ + Δ]. Регулируйте ширину кнопками, стрелками ←/→ или колёсиком мыши!" },
+    { id: "e_10_far_corridor", engine: "corridor", params: { far: true },
+      title: "10. Дальний веер неопределённости", badge: "Дальний шаг x = +5",
+      short: "Сбалансируйте риск и точность на дальнем горизонте прогнозирования.",
+      explanation: "На шаге x = +5 неопределённость возрастает. Оцените возможный разброс параболы и задайте минимально достаточный коридор ±Δ." },
+    { id: "e_11_zero", engine: "zero_cross", params: {},
+      title: "11. Точка пересечения нуля", badge: "Прогноз дедлайна",
+      short: "Вычислите координату x на оси y = 0, где убывающий тренд обнулится.",
+      explanation: "Уровень заряда или запаса снижается по линейному закону. Кликните в точку на горизонтальной оси y = 0, в которой кривая пересечёт ноль." },
+    { id: "e_12_blitz", engine: "blitz", params: { domain: "extrap" },
+      title: "12. Блиц-прогнозист 45 сек", badge: "Аркада на время ⚡",
+      short: "Сделайте максимум точных прогнозов до x = +3 за 45 секунд.",
+      explanation: "Скоростная тренировка интуиции экстраполяции: за 45 секунд предскажите продолжение серии траекторий за пределами известных узлов до x = +3." },
+  ]
+};
+
+/* ==================== СОСТОЯНИЕ И LOCALSTORAGE ==================== */
+
+const STORAGE_KEY = "math_curves_game_state_v1";
+
+const appState = {
+  settings: { theme: "dark", difficulty: "normal", fontSize: "medium" },
+  totalScore: 0,
+  streak: 0,
+  completedModes: new Set(),
+  screen: "home",
+  category: null,
+  modeCfg: null,
+  returnCtx: { screen: "home", payload: null },
+  theoryIdx: 0,
+  gs: {},
+  dragTarget: null,
+  particles: [],
+  animFrame: null,
+  blitzTimer: null,
+  canvasEl: null,
+  ctx: null,
+  cw: 0, ch: 0, pad: 42,
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (data.settings) {
+      if (THEMES[data.settings.theme]) appState.settings.theme = data.settings.theme;
+      if (DIFFICULTIES[data.settings.difficulty]) appState.settings.difficulty = data.settings.difficulty;
+      if (FONT_SIZES[data.settings.fontSize]) appState.settings.fontSize = data.settings.fontSize;
+    }
+    if (typeof data.totalScore === "number") appState.totalScore = data.totalScore;
+    if (typeof data.streak === "number") appState.streak = data.streak;
+    if (Array.isArray(data.completedModes)) appState.completedModes = new Set(data.completedModes);
+  } catch (e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      settings: appState.settings,
+      totalScore: appState.totalScore,
+      streak: appState.streak,
+      completedModes: [...appState.completedModes],
+    }));
+  } catch (e) {}
+}
+
+function applyThemeAndFont() {
+  const th = THEMES[appState.settings.theme];
+  const root = document.documentElement.style;
+  root.setProperty("--font-scale", String(FONT_SIZES[appState.settings.fontSize].scale));
+  root.setProperty("--bg-main", th.bg_main);
+  root.setProperty("--bg-panel", th.bg_panel);
+  root.setProperty("--bg-card", th.bg_card);
+  root.setProperty("--bg-canvas", th.bg_canvas);
+  root.setProperty("--grid", th.grid);
+  root.setProperty("--axis", th.axis);
+  root.setProperty("--text", th.text);
+  root.setProperty("--muted", th.muted);
+  root.setProperty("--cyan", th.cyan);
+  root.setProperty("--yellow", th.yellow);
+  root.setProperty("--green", th.green);
+  root.setProperty("--red", th.red);
+  root.setProperty("--purple", th.purple);
+  root.setProperty("--orange", th.orange);
+  root.setProperty("--btn-bg", th.btn_bg);
+  root.setProperty("--btn-active", th.btn_active);
+  root.setProperty("--btn-on-accent", th.btn_on_accent);
+  root.setProperty("--badge-bg", th.badge_bg);
+  root.setProperty("--curtain", th.curtain);
+  root.setProperty("--safe-fill", th.safe_fill);
+  root.setProperty("--corr-fill", th.corr_fill);
+  root.setProperty("--mine-fill", th.mine_fill);
+  root.setProperty("--node-outline", th.node_outline);
+}
+
+const t = key => THEMES[appState.settings.theme][key];
+const diff = () => DIFFICULTIES[appState.settings.difficulty];
+const getRankName = () => {
+  let name = RANKS[0][1];
+  for (const [pts, r] of RANKS) if (appState.totalScore >= pts) name = r;
+  return name;
+};
+
+function awardPoints(basePts) {
+  const gained = Math.round(basePts * diff().scoreMult);
+  appState.totalScore += gained;
+  if (gained > 0 && appState.modeCfg) appState.completedModes.add(appState.modeCfg.id);
+  saveState();
+  return gained;
+}
+
+function stopTimers() {
+  if (appState.animFrame) { cancelAnimationFrame(appState.animFrame); appState.animFrame = null; }
+  if (appState.blitzTimer) { clearInterval(appState.blitzTimer); appState.blitzTimer = null; }
+}
+
+const rootEl = document.getElementById("app");
+
+function el(tag, attrs = {}, children = []) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else if (k === "style") node.style.cssText = v;
+    else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (v !== null && v !== undefined) node.setAttribute(k, v);
+  }
+  for (const ch of (Array.isArray(children) ? children : [children])) {
+    if (ch === null || ch === undefined) continue;
+    node.appendChild(typeof ch === "string" ? document.createTextNode(ch) : ch);
+  }
+  return node;
+}
+
+/* ==================== 1. ГЛАВНЫЙ ЭКРАН ==================== */
+
+function showHomeScreen() {
+  stopTimers();
+  appState.screen = "home";
+  appState.category = null;
+  appState.modeCfg = null;
+  rootEl.innerHTML = "";
+
+  const countDone = cat => MODES_CONFIG[cat].filter(m => appState.completedModes.has(m.id)).length;
+
+  rootEl.appendChild(el("div", { class: "topbar" }, [
+    el("div", { class: "topbar-left" }, [
+      el("div", { class: "logo" }, "МАТЕМАТИКА КРИВЫХ"),
+    ]),
+    el("div", { class: "topbar-right" }, [
+      el("span", { class: "badge green" }, `Пройдено режимов: ${appState.completedModes.size} / 36`),
+      el("span", { class: "badge cyan" }, `Сложность: ${diff().name}`),
+      el("span", { class: "badge yellow" }, `Очки: ${appState.totalScore} • ${getRankName()}`),
+      el("button", { onClick: () => showSettingsScreen("home", null) }, "⚙️ Настройки"),
+    ])
+  ]));
+
+  const cards = [
+    {
+      title: "📘 ТЕОРИЯ", accent: "var(--purple)", btnClass: "btn-purple",
+      subtitle: "Справочник с интерактивными графиками (4 вкладки)",
+      desc: "Сравнение методов, полином Лагранжа, кубические сплайны, метод наименьших квадратов, R², феномен Рунге и риски прогноза.",
+      cmd: showTheoryScreen
+    },
+    {
+      title: "🎯 ИНТЕРПОЛЯЦИЯ", accent: "var(--cyan)", btnClass: "btn-accent",
+      subtitle: `12 режимов • Пройдено: ${countDone("interp")} / 12`,
+      desc: "Линейная, квадратичная, кубическая, обратная X(Y), кусочно-линейная, сплайны, блиц 45 сек, инженер траекторий, феномен Рунге и экстремум.",
+      cmd: () => showCategoryScreen("interp")
+    },
+    {
+      title: "📊 АППРОКСИМАЦИЯ", accent: "var(--green)", btnClass: "btn-green",
+      subtitle: `12 режимов • Пройдено: ${countDone("approx")} / 12`,
+      desc: "Лазер МНК (L2 и L1), магнит центроида, параболическая регрессия, охотник за выбросами, детектор недо-/переобучения и оценка R².",
+      cmd: () => showCategoryScreen("approx")
+    },
+    {
+      title: "🚀 ЭКСТРАПОЛЯЦИЯ", accent: "var(--orange)", btnClass: "btn-orange",
+      subtitle: `12 режимов • Пройдено: ${countDone("extrap")} / 12`,
+      desc: "Перехват зонда, баллистика ускорения, прогноз в прошлое, шторка будущего, экспонента, насыщение, горизонт доверия ±Δ и блиц 45 сек.",
+      cmd: () => showCategoryScreen("extrap")
+    }
+  ];
+
+  const grid = el("div", { class: "home-grid" });
+  for (const c of cards) {
+    const card = el("div", {
+      class: "home-card",
+      style: `border-color:${c.accent};`,
+      onClick: c.cmd
+    }, [
+      el("div", {}, [
+        el("h2", { style: `color:${c.accent};` }, c.title),
+        el("div", { class: "subtitle" }, c.subtitle),
+        el("div", { class: "desc" }, c.desc),
+      ]),
+      el("div", { class: "card-footer" }, [
+        el("button", { class: c.btnClass, onClick: e => { e.stopPropagation(); c.cmd(); } }, "Открыть раздел →")
+      ])
+    ]);
+    grid.appendChild(card);
+  }
+
+  rootEl.appendChild(el("div", { class: "screen-body" }, [
+    el("div", { class: "home-header" }, [
+      el("h1", {}, "Интерактивный курс и 36 игровых тренажёров"),
+      el("p", {}, "Работает полностью офлайн • Все настройки, очки и прогресс сохраняются в браузере"),
+    ]),
+    grid
+  ]));
+}
+
+/* ==================== 2. НАСТРОЙКИ ==================== */
+
+function showSettingsScreen(retScreen = "home", retPayload = null) {
+  stopTimers();
+  appState.returnCtx = { screen: retScreen, payload: retPayload };
+  appState.screen = "settings";
+  rootEl.innerHTML = "";
+
+  const goBack = () => {
+    const { screen, payload } = appState.returnCtx;
+    if (screen === "theory") showTheoryScreen();
+    else if (screen === "category") showCategoryScreen(payload);
+    else if (screen === "briefing") showModeBriefing(payload);
+    else if (screen === "game") launchGame(payload);
+    else showHomeScreen();
+  };
+
+  const applySetting = (k, v) => {
+    appState.settings[k] = v;
+    saveState();
+    applyThemeAndFont();
+    showSettingsScreen(retScreen, retPayload);
+  };
+
+  rootEl.appendChild(el("div", { class: "topbar" }, [
+    el("div", { class: "topbar-left" }, [
+      el("button", { onClick: goBack }, "← Назад"),
+      el("div", { class: "screen-title", style: "color:var(--cyan);" }, "⚙️ НАСТРОЙКИ ПРИЛОЖЕНИЯ"),
+    ]),
+    el("div", { class: "topbar-right" }, [
+      el("span", { class: "badge yellow" }, `Серия: ${appState.streak} 🔥 • Очки: ${appState.totalScore}`),
+    ])
+  ]));
+
+  const diffBtns = Object.entries(DIFFICULTIES).map(([k, info]) =>
+    el("button", {
+      class: appState.settings.difficulty === k ? "btn-accent" : "",
+      onClick: () => applySetting("difficulty", k)
+    }, `${info.name} (×${info.scoreMult} оч.)`)
+  );
+
+  const themeBtns = Object.entries(THEMES).map(([k, info]) =>
+    el("button", {
+      class: appState.settings.theme === k ? "btn-purple" : "",
+      onClick: () => applySetting("theme", k)
+    }, info.name)
+  );
+
+  const fontBtns = Object.entries(FONT_SIZES).map(([k, info]) =>
+    el("button", {
+      class: appState.settings.fontSize === k ? "btn-green" : "",
+      onClick: () => applySetting("fontSize", k)
+    }, `${info.name} (${Math.round(info.scale * 100)}%)`)
+  );
+
+  rootEl.appendChild(el("div", { class: "screen-body" }, [
+    el("div", { class: "settings-wrap" }, [
+      el("div", { class: "settings-card", style: "border-color:var(--cyan);" }, [
+        el("h3", { style: "color:var(--cyan);" }, "1. Уровень сложности игр"),
+        el("div", { class: "settings-row" }, diffBtns),
+        el("div", { class: "settings-desc" }, diff().desc),
+      ]),
+      el("div", { class: "settings-card", style: "border-color:var(--purple);" }, [
+        el("h3", { style: "color:var(--purple);" }, "2. Тема оформления"),
+        el("div", { class: "settings-row" }, themeBtns),
+      ]),
+      el("div", { class: "settings-card", style: "border-color:var(--green);" }, [
+        el("h3", { style: "color:var(--green);" }, "3. Размер шрифта интерфейса"),
+        el("div", { class: "settings-row" }, fontBtns),
+      ]),
+      el("div", { style: "display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;" }, [
+        el("button", {
+          class: "btn-sm",
+          onClick: () => {
+            appState.totalScore = 0; appState.streak = 0; appState.completedModes.clear(); saveState();
+            showSettingsScreen(retScreen, retPayload);
+          }
+        }, "Сбросить прогресс"),
+        el("button", { class: "btn-yellow btn-lg", onClick: goBack }, "✓ Применить и вернуться"),
+      ])
+    ])
+  ]));
+}
+
+/* ==================== 3. ТЕОРИЯ С ЖИВЫМ CANVAS ==================== */
+
+function showTheoryScreen() {
+  stopTimers();
+  appState.screen = "theory";
+  rootEl.innerHTML = "";
+
+  rootEl.appendChild(el("div", { class: "topbar" }, [
+    el("div", { class: "topbar-left" }, [
+      el("button", { onClick: showHomeScreen }, "← Главное меню"),
+      el("div", { class: "screen-title", style: "color:var(--purple);" }, "ТЕОРИЯ: ИНТЕРПОЛЯЦИЯ, АППРОКСИМАЦИЯ И ЭКСТРАПОЛЯЦИЯ"),
+    ]),
+    el("div", { class: "topbar-right" }, [
+      el("button", { onClick: () => showSettingsScreen("theory", null) }, "⚙️ Настройки"),
+    ])
+  ]));
+
+  const tabsWrap = el("div", { class: "theory-tabs" });
+  const titleEl = el("h3", { style: "color:var(--cyan); margin-bottom:8px;" });
+  const bodyEl = el("div", { class: "theory-text-box" });
+  const legendEl = el("div", { class: "legend-box" });
+  const canvasEl = el("canvas");
+  const canvasBox = el("div", { class: "canvas-box" }, canvasEl);
+
+  const selectTopic = idx => {
+    appState.theoryIdx = idx;
+    const topic = THEORY_TOPICS[idx];
+    [...tabsWrap.children].forEach((b, i) => {
+      b.className = i === idx ? "btn-purple" : "";
+    });
+    titleEl.textContent = topic.title;
+    bodyEl.textContent = topic.text;
+    drawTheoryCanvas(canvasEl, topic.demo, legendEl);
+  };
+
+  THEORY_TOPICS.forEach((topic, i) => {
+    tabsWrap.appendChild(el("button", { onClick: () => selectTopic(i) }, topic.title));
+  });
+
+  rootEl.appendChild(el("div", { class: "screen-body" }, [
+    el("div", { class: "theory-layout" }, [
+      el("div", { class: "theory-panel" }, [tabsWrap, titleEl, bodyEl]),
+      el("div", { class: "theory-panel" }, [
+        el("h3", { style: "color:var(--yellow); margin-bottom:8px; font-size:0.98rem;" }, "Наглядная иллюстрация к разделу"),
+        canvasBox,
+        legendEl,
+      ])
+    ])
+  ]));
+
+  requestAnimationFrame(() => selectTopic(appState.theoryIdx));
+}
+
+function drawTheoryCanvas(canvas, demoType, legendEl) {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(300, rect.width);
+  const h = Math.max(240, rect.height);
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const pad = 34;
+  const toX = x => pad + ((x + 10) / 20) * (w - 2 * pad);
+  const toY = y => h - pad - ((y + 10) / 20) * (h - 2 * pad);
+
+  // Сетка
+  ctx.font = "11px ui-monospace, monospace";
+  for (let v = -8; v <= 8; v += 2) {
+    const sx = toX(v), sy = toY(v);
+    ctx.strokeStyle = v === 0 ? t("axis") : t("grid");
+    ctx.lineWidth = v === 0 ? 1.8 : 1;
+    ctx.beginPath(); ctx.moveTo(sx, pad); ctx.lineTo(sx, h - pad); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pad, sy); ctx.lineTo(w - pad, sy); ctx.stroke();
+    if (v !== 0 && v % 4 === 0) {
+      ctx.fillStyle = t("muted");
+      ctx.textAlign = "center"; ctx.fillText(String(v), sx, toY(0) + 14);
+      ctx.textAlign = "right"; ctx.fillText(String(v), toX(0) - 6, sy + 4);
+    }
+  }
+
+  const plotFn = (fn, x0, x1, color, width = 2.5, dash = []) => {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash);
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i <= 180; i++) {
+      const x = x0 + ((x1 - x0) * i) / 180;
+      const y = fn(x);
+      if (y !== null && y >= -9.8 && y <= 9.8) {
+        const sx = toX(x), sy = toY(y);
+        if (!started) { ctx.moveTo(sx, sy); started = true; } else ctx.lineTo(sx, sy);
+      } else {
+        started = false;
+      }
+    }
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  const drawDots = (pts, color, r = 5.5) => {
+    for (const [x, y] of pts) {
+      ctx.fillStyle = color; ctx.strokeStyle = t("node_outline"); ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(toX(x), toY(y), r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+  };
+
+  if (demoType === "overview") {
+    const nodes = [[-7, -4], [-3.5, 1.5], [0, -1], [3.5, 4.5]];
+    plotFn(x => lagrangeInterpolate(nodes, x), -7, 3.5, t("cyan"), 3);
+    plotFn(x => 0.72 * x + 1.3, -8.5, 8.5, t("green"), 2.4);
+    plotFn(x => lagrangeInterpolate(nodes, x), 3.5, 7.2, t("orange"), 3, [7, 5]);
+    drawDots(nodes, t("yellow"), 6);
+    legendEl.textContent = "• Голубая кривая [-7; 3.5]: Интерполяция (строго по узлам)\n• Зелёная прямая: Аппроксимация (общий линейный тренд)\n• Оранжевый пунктир [3.5; 7.2]: Экстраполяция за пределы узлов";
+  } else if (demoType === "interp") {
+    const xs = [-8, -6, -4, -2, 0, 2, 4, 6, 8];
+    const nodes = xs.map(x => [x, 8 / (1 + 0.25 * x * x) - 2]);
+    plotFn(x => lagrangeInterpolate(nodes, x), -8, 8, t("red"), 2.6);
+    const sp = computeNaturalSpline(nodes);
+    plotFn(x => evalNaturalSpline(sp, x), -8, 8, t("green"), 3);
+    drawDots(nodes, t("yellow"), 5);
+    legendEl.textContent = "• Красная кривая: Полином Лагранжа 8-й степени (феномен Рунге!)\n• Зелёная кривая: Натуральный кубический сплайн (гладкий без выбросов)";
+  } else if (demoType === "approx") {
+    const noisy = [[-7.5, -5.2], [-5.5, -2.5], [-3.5, -3.4], [-1.5, -0.3], [0.5, 1.8], [2.5, 0.9], [4.5, 4.2], [6.5, 5.1], [8.0, 6.8]];
+    const c1 = olsPolyFit(noisy, 1);
+    const c7 = olsPolyFit(noisy, 7);
+    plotFn(x => evalPoly(c7, x), -7.5, 8.0, t("red"), 2.2, [5, 4]);
+    plotFn(x => evalPoly(c1, x), -8.5, 8.5, t("green"), 3);
+    ctx.save(); ctx.strokeStyle = t("muted"); ctx.setLineDash([3, 3]);
+    for (const [x, y] of noisy) {
+      ctx.beginPath(); ctx.moveTo(toX(x), toY(y)); ctx.lineTo(toX(x), toY(evalPoly(c1, x))); ctx.stroke();
+    }
+    ctx.restore();
+    drawDots(noisy, t("cyan"), 5);
+    legendEl.textContent = "• Зелёная прямая: МНК-аппроксимация (минимум квадратов невязок)\n• Красный пунктир: Переобученный полином 7-й степени (ловит шум)";
+  } else {
+    const hist = [[-7, -4], [-5, -2.2], [-3, -0.8], [-1, 1.1]];
+    ctx.save(); ctx.strokeStyle = t("yellow"); ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(toX(-1), pad); ctx.lineTo(toX(-1), h - pad); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = t("yellow"); ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left";
+    ctx.fillText("ПРОГНОЗ →", toX(-1) + 8, pad + 16);
+    plotFn(x => 0.84 * x + 1.85, -7.5, 7.5, t("green"), 3);
+    plotFn(x => lagrangeInterpolate(hist, x), -7, 5, t("red"), 2.5, [6, 4]);
+    drawDots(hist, t("yellow"), 6);
+    legendEl.textContent = "• Зелёная прямая: Устойчивый линейный прогноз\n• Красный пунктир: Кубический полином (резко уходит вниз за x = -1)";
+  }
+}
+
+/* ==================== 4. КАТЕГОРИИ (2×6 = 12 КАРТОЧЕК) ==================== */
+
+function showCategoryScreen(category) {
+  stopTimers();
+  appState.screen = "category";
+  appState.category = category;
+  rootEl.innerHTML = "";
+
+  const meta = {
+    interp: { title: "ИНТЕРПОЛЯЦИЯ — 12 ИГРОВЫХ РЕЖИМОВ", color: "var(--cyan)", btn: "btn-accent" },
+    approx: { title: "АППРОКСИМАЦИЯ — 12 ИГРОВЫХ РЕЖИМОВ", color: "var(--green)", btn: "btn-green" },
+    extrap: { title: "ЭКСТРАПОЛЯЦИЯ — 12 ИГРОВЫХ РЕЖИМОВ", color: "var(--orange)", btn: "btn-orange" },
+  }[category];
+
+  rootEl.appendChild(el("div", { class: "topbar" }, [
+    el("div", { class: "topbar-left" }, [
+      el("button", { onClick: showHomeScreen }, "← Главное меню"),
+      el("div", { class: "screen-title", style: `color:${meta.color};` }, meta.title),
+    ]),
+    el("div", { class: "topbar-right" }, [
+      el("span", { class: "badge yellow" }, `Сложность: ${diff().name} • Очки: ${appState.totalScore}`),
+      el("button", { onClick: () => showSettingsScreen("category", category) }, "⚙️ Настройки"),
+    ])
+  ]));
+
+  const grid = el("div", { class: "cat-grid" });
+  for (const cfg of MODES_CONFIG[category]) {
+    const done = appState.completedModes.has(cfg.id);
+    const borderCol = done ? "var(--green)" : meta.color;
+    const card = el("div", {
+      class: "mode-card",
+      style: `border-color:${borderCol};`,
+      onClick: () => showModeBriefing(cfg)
+    }, [
+      el("div", { class: "mode-card-top" }, [
+        el("div", { class: "mode-card-title", style: `color:${done ? "var(--green)" : meta.color};` }, `${done ? "✓ " : ""}${cfg.title}`),
+        el("span", { class: "badge yellow", style: "font-size:0.72rem; padding:2px 7px;" }, cfg.badge),
+      ]),
+      el("div", { class: "mode-card-bot" }, [
+        el("div", { class: "mode-card-desc" }, cfg.short),
+        el("button", {
+          class: `${meta.btn} btn-sm`,
+          onClick: e => { e.stopPropagation(); showModeBriefing(cfg); }
+        }, "Играть ▶"),
+      ])
+    ]);
+    grid.appendChild(card);
+  }
+
+  rootEl.appendChild(el("div", { class: "screen-body" }, [
+    el("div", { class: "cat-intro" }, "Нажмите на любой из 12 режимов — сначала откроется объяснение задачи и правил"),
+    grid
+  ]));
+}
+
+/* ==================== 5. ЭКРАН ОБЪЯСНЕНИЯ ПЕРЕД ИГРОЙ ==================== */
+
+function showModeBriefing(cfg) {
+  stopTimers();
+  appState.screen = "briefing";
+  appState.modeCfg = cfg;
+  rootEl.innerHTML = "";
+
+  const accentMap = { interp: "var(--cyan)", approx: "var(--green)", extrap: "var(--orange)" };
+  const btnMap = { interp: "btn-accent", approx: "btn-green", extrap: "btn-orange" };
+  const accent = accentMap[appState.category] || "var(--cyan)";
+  const btnCls = btnMap[appState.category] || "btn-accent";
+
+  rootEl.appendChild(el("div", { class: "topbar" }, [
+    el("div", { class: "topbar-left" }, [
+      el("button", { onClick: () => showCategoryScreen(appState.category) }, "← К списку 12 режимов"),
+      el("div", { class: "screen-title", style: "color:var(--muted);" }, "ОБЪЯСНЕНИЕ ЗАДАЧИ ПЕРЕД СТАРТОМ"),
+    ]),
+    el("div", { class: "topbar-right" }, [
+      el("button", { onClick: () => showSettingsScreen("briefing", cfg) }, "⚙️ Настройки"),
+    ])
+  ]));
+
+  rootEl.appendChild(el("div", { class: "screen-body" }, [
+    el("div", { class: "briefing-card", style: `border-color:${accent};` }, [
+      el("div", {}, [
+        el("h2", { style: `color:${accent}; font-size:1.45rem; margin-bottom:6px;` }, cfg.title),
+        el("div", { style: "color:var(--yellow); font-weight:700; font-size:0.9rem;" }, `${cfg.badge}   •   Сложность: ${diff().name} (множитель очков ×${diff().scoreMult})`),
+      ]),
+      el("div", { class: "briefing-text" }, cfg.explanation),
+      el("div", { class: "briefing-actions" }, [
+        el("button", { class: `${btnCls} btn-lg`, onClick: () => launchGame(cfg) }, "▶ НАЧАТЬ ИГРУ"),
+      ])
+    ])
+  ]));
+}
+
+/* ==================== 6. ИГРОВОЙ ЭКРАН ==================== */
+
+let uiRefs = {};
+
+function launchGame(cfg) {
+  stopTimers();
+  appState.screen = "game";
+  appState.modeCfg = cfg;
+  appState.particles = [];
+  appState.dragTarget = null;
+  rootEl.innerHTML = "";
+
+  const accentMap = { interp: "var(--cyan)", approx: "var(--green)", extrap: "var(--orange)" };
+  const btnMap = { interp: "btn-accent", approx: "btn-green", extrap: "btn-orange" };
+  const accent = accentMap[appState.category] || "var(--cyan)";
+  appState.activeBtnClass = btnMap[appState.category] || "btn-accent";
+
+  const statsEl = el("span", { class: "badge yellow" }, `[${diff().name}] Очки: ${appState.totalScore} • Серия: ${appState.streak} 🔥`);
+  const cursorEl = el("span", {}, "Курсор: (x = +0.00, y = +0.00)");
+  const canvasEl = el("canvas");
+  const canvasBox = el("div", { class: "canvas-box" }, canvasEl);
+  const enginePanel = el("div", { class: "engine-panel" });
+
+  appState.canvasEl = canvasEl;
+  appState.ctx = canvasEl.getContext("2d");
+
+  uiRefs = { statsEl, cursorEl, enginePanel, feedbackEl: null };
+
+  rootEl.appendChild(el("div", { class: "topbar" }, [
+    el("div", { class: "topbar-left" }, [
+      el("button", { class: "btn-sm", onClick: () => showCategoryScreen(appState.category) }, "← 12 режимов"),
+      el("button", { class: "btn-sm", style: "color:var(--purple); background:var(--badge-bg);", onClick: () => showModeBriefing(cfg) }, "? Задача"),
+      el("button", { class: "btn-sm", onClick: () => showSettingsScreen("game", cfg) }, "⚙️ Настройки"),
+      el("div", { class: "screen-title", style: `color:${accent};` }, cfg.title),
+    ]),
+    el("div", { class: "topbar-right" }, [statsEl])
+  ]));
+
+  rootEl.appendChild(el("div", { class: "screen-body" }, [
+    el("div", { class: "game-layout" }, [
+      el("div", { class: "game-canvas-col" }, [
+        canvasBox,
+        el("div", { class: "cursor-bar" }, [
+          cursorEl,
+          el("span", {}, "Стрелки: ±0.1 • Enter: проверка"),
+        ])
+      ]),
+      el("div", { class: "game-side" }, [
+        el("div", { class: "help-bar" }, [
+          el("button", { style: "color:var(--yellow);", onClick: onHintClicked }, "💡 Подсказка"),
+          el("button", { style: "color:var(--purple);", onClick: onFormulaClicked }, "📐 Показать формулу"),
+        ]),
+        enginePanel
+      ])
+    ])
+  ]));
+
+  // Pointer Events (мышь + тачскрин)
+  canvasEl.addEventListener("pointermove", onPointerMove);
+  canvasEl.addEventListener("pointerdown", onPointerDown);
+  window.addEventListener("pointerup", onPointerUp);
+  canvasEl.addEventListener("wheel", onCanvasWheel, { passive: false });
+
+  resizeGameCanvas();
+  initEngineUI();
+}
+
+function updateTopStats() {
+  if (uiRefs.statsEl) {
+    uiRefs.statsEl.textContent = `[${diff().name}] Очки: ${appState.totalScore} • Серия: ${appState.streak} 🔥`;
+  }
+}
+
+function setFeedback(text, color = null) {
+  if (uiRefs.feedbackEl) {
+    uiRefs.feedbackEl.textContent = text;
+    uiRefs.feedbackEl.style.color = color || t("muted");
+  }
+}
+
+function resizeGameCanvas() {
+  if (!appState.canvasEl || !appState.canvasEl.parentElement) return;
+  const rect = appState.canvasEl.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  appState.cw = Math.max(300, rect.width);
+  appState.ch = Math.max(260, rect.height);
+  appState.canvasEl.width = Math.round(appState.cw * dpr);
+  appState.canvasEl.height = Math.round(appState.ch * dpr);
+  appState.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+window.addEventListener("resize", () => {
+  if (appState.screen === "game") {
+    resizeGameCanvas();
+    redrawCanvas();
+  } else if (appState.screen === "theory") {
+    const c = document.querySelector(".theory-panel canvas");
+    const l = document.querySelector(".legend-box");
+    if (c && l) drawTheoryCanvas(c, THEORY_TOPICS[appState.theoryIdx].demo, l);
+  }
+});
+
+const toScreen = (x, y) => [
+  appState.pad + ((x + 10) / 20) * (appState.cw - 2 * appState.pad),
+  appState.ch - appState.pad - ((y + 10) / 20) * (appState.ch - 2 * appState.pad),
+];
+
+const toMath = (sx, sy) => [
+  -10 + ((sx - appState.pad) / (appState.cw - 2 * appState.pad)) * 20,
+  -10 + ((appState.ch - appState.pad - sy) / (appState.ch - 2 * appState.pad)) * 20,
+];
+
+function getCanvasPointer(e) {
+  const rect = appState.canvasEl.getBoundingClientRect();
+  return toMath(e.clientX - rect.left, e.clientY - rect.top);
+}
+
+/* ==================== ЧАСТИЦЫ ==================== */
+
+function spawnParticles(mx, my, color) {
+  const [sx, sy] = toScreen(mx, my);
+  for (let i = 0; i < 26; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = randFloat(2, 6.8);
+    appState.particles.push({
+      x: sx, y: sy,
+      vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+      life: randInt(20, 34),
+      color: i % 2 === 0 ? color : t("yellow"),
+    });
+  }
+  if (!appState.animFrame) tickParticles();
+}
+
+function tickParticles() {
+  const alive = [];
+  for (const p of appState.particles) {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.life--;
+    if (p.life > 0) alive.push(p);
+  }
+  appState.particles = alive;
+  redrawCanvas();
+  if (alive.length > 0) appState.animFrame = requestAnimationFrame(tickParticles);
+  else appState.animFrame = null;
+}
+
+/* ==================== 16 ИГРОВЫХ ДВИЖКОВ ==================== */
+
+function initEngineUI() {
+  const p = uiRefs.enginePanel;
+  p.innerHTML = "";
+  const eng = appState.modeCfg.engine;
+  const map = {
+    sniper: setupSniper,
+    blitz: setupBlitz,
+    engineer: setupEngineer,
+    runge: setupRunge,
+    missing_node: setupMissingNode,
+    extremum: setupExtremum,
+    ols_line: setupOlsLine,
+    centroid: setupCentroid,
+    ols_parabola: setupOlsParabola,
+    outliers: setupOutliers,
+    degree: setupDegree,
+    r2_guess: setupR2Guess,
+    rocket: setupRocket,
+    curtain: setupCurtain,
+    corridor: setupCorridor,
+    zero_cross: setupZeroCross,
+  };
+  map[eng](p);
+}
+
+/* 1. SNIPER */
+function setupSniper(p) {
+  const taskEl = el("div", { class: "task-text" });
+  const promptEl = el("label", {}, "Ответ y =");
+  const inputEl = el("input", { type: "text", placeholder: "0.00" });
+  const checkBtn = el("button", { class: appState.activeBtnClass, onClick: check }, "Проверить ответ (Enter)");
+  const nextBtn = el("button", { onClick: newRound }, "Следующий раунд →");
+  const fbEl = el("div", { class: "feedback-box" });
+  uiRefs.feedbackEl = fbEl; uiRefs.sniperInput = inputEl;
+
+  inputEl.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+
+  p.append(taskEl, el("div", { class: "input-row" }, [promptEl, inputEl]), checkBtn, nextBtn, fbEl);
+
+  function newRound() {
+    checkBtn.disabled = false;
+    inputEl.value = "";
+    const params = appState.modeCfg.params;
+    const n = params.n || 3;
+    const method = params.method || "lagrange";
+    const inverse = !!params.inverse;
+    const backcast = !!params.backcast;
+    const dKey = appState.settings.difficulty;
+
+    let gs = null;
+    if (inverse) {
+      for (let attempt = 0; attempt < 300; attempt++) {
+        const xs = sampleUnique(range(-7, 8, 2), n).sort((a, b) => a - b);
+        if (xs[xs.length - 1] - xs[0] < 4) continue;
+        const ys = sampleUnique(range(-7, 8, 1), n).sort((a, b) => a - b);
+        if (Math.random() < 0.5) ys.reverse();
+        if (Math.abs(ys[ys.length - 1] - ys[0]) < 4) continue;
+        const pts = xs.map((x, i) => [x, ys[i]]);
+        const ty = randInt(Math.min(...ys) + 1, Math.max(...ys) - 1);
+        const tx = findInverseLagrange(pts, ty, xs[0], xs[xs.length - 1]);
+        if (tx !== null && tx >= xs[0] + 0.4 && tx <= xs[xs.length - 1] - 0.4) {
+          gs = { inverse: true, method, points: pts, target: ty, trueVal: tx, guess: null, done: false };
+          break;
+        }
+      }
+      promptEl.textContent = "Ответ x =";
+      taskEl.textContent = `ОБРАТНЫЙ ПОИСК:\nУзлы: ${gs.points.map(pt => `(${fmtG(pt[0])}; ${fmtG(pt[1])})`).join(", ")}\nНайдите x при y = ${fmtG(gs.target)}`;
+    } else {
+      for (let attempt = 0; attempt < 300; attempt++) {
+        let xs;
+        if (backcast) xs = [-3, 0, 3];
+        else if (n === 5) xs = [-8, -4, 0, 4, 8];
+        else {
+          xs = sampleUnique(range(-8, 9, 2), n).sort((a, b) => a - b);
+          if (xs[xs.length - 1] - xs[0] < 4) continue;
+        }
+        const ys = xs.map(() => randInt(-5, 5));
+        const pts = xs.map((x, i) => [x, ys[i]]);
+        let tx;
+        if (backcast) tx = dKey === "easy" ? -5 : (dKey === "hard" ? -6.5 : -6);
+        else if (dKey === "hard") tx = randChoice(range(xs[0], xs[xs.length - 1]).map(v => v + 0.5));
+        else tx = randChoice(range(xs[0] + 1, xs[xs.length - 1]).filter(v => !xs.includes(v)));
+
+        let ty;
+        if (method === "piecewise") ty = piecewiseLinearInterpolate(pts, tx);
+        else if (method === "spline") ty = evalNaturalSpline(computeNaturalSpline(pts), tx);
+        else ty = lagrangeInterpolate(pts, tx);
+
+        if (ty !== null && ty >= -8.5 && ty <= 8.5) {
+          gs = { inverse: false, method, points: pts, target: tx, trueVal: ty, guess: null, done: false };
+          break;
+        }
+      }
+      promptEl.textContent = "Ответ y =";
+      taskEl.textContent = `Узлы (${gs.points.length})${backcast ? " [В ПРОШЛОЕ]" : ""}: ${gs.points.map(pt => `(${fmtG(pt[0])}; ${fmtG(pt[1])})`).join(", ")}\nНайдите y при x = ${fmtG(gs.target)}`;
+    }
+    appState.gs = gs;
+    setFeedback("Кликните на жёлтую линию или введите число.");
+    redrawCanvas();
+  }
+
+  function check() {
+    const gs = appState.gs;
+    if (gs.done) return;
+    const raw = inputEl.value.trim().replace(",", ".");
+    if (raw) {
+      const val = Number(raw);
+      if (!Number.isFinite(val)) { setFeedback("Введите корректное число!", t("red")); return; }
+      gs.guess = val;
+    } else if (gs.guess === null) {
+      setFeedback("Поставьте точку на жёлтой линии или введите число.", t("yellow"));
+      return;
+    }
+    gs.done = true; checkBtn.disabled = true;
+    const err = Math.abs(gs.guess - gs.trueVal);
+    const tm = diff().tolMult;
+    let pts = 0, msg = "", col = t("red");
+    if (err <= 0.22 * tm) { pts = 120; msg = "Снайперское попадание!"; col = t("green"); appState.streak++; }
+    else if (err <= 0.55 * tm) { pts = 80; msg = "Отличная точность!"; col = t("green"); appState.streak++; }
+    else if (err <= 1.25 * tm) { pts = 40; msg = "Неплохо, но есть отклонение."; col = t("yellow"); appState.streak = 0; }
+    else { pts = 0; msg = "Мимо! Изучите ход кривой."; col = t("red"); appState.streak = 0; }
+
+    const gained = awardPoints(pts + (pts >= 80 ? Math.min(appState.streak * 15, 60) : 0));
+    updateTopStats();
+    const px = gs.inverse ? gs.trueVal : gs.target;
+    const py = gs.inverse ? gs.target : gs.trueVal;
+    if (pts >= 80) spawnParticles(px, py, col);
+    setFeedback(`${msg}\nИстина: ${gs.trueVal.toFixed(2)} | Вы: ${gs.guess.toFixed(2)}\nПогрешность: ${err.toFixed(2)} | +${gained} оч.`, col);
+    redrawCanvas();
+  }
+
+  uiRefs.activeCheck = check;
+  newRound();
+}
+
+/* 2. BLITZ */
+function setupBlitz(p) {
+  const timerEl = el("div", { class: "info-box", style: "color:var(--cyan); text-align:center;" }, "Время: 45.0 с");
+  const taskEl = el("div", { class: "task-text" });
+  const checkBtn = el("button", { class: appState.activeBtnClass, onClick: checkShot }, "Зафиксировать прицел (Enter)");
+  const restartBtn = el("button", { onClick: startSession }, "Начать забег заново ↻");
+  const fbEl = el("div", { class: "feedback-box" }, "Кликните на жёлтую линию и нажмите кнопку!");
+  uiRefs.feedbackEl = fbEl;
+  p.append(timerEl, taskEl, checkBtn, restartBtn, fbEl);
+
+  function startSession() {
+    stopTimers();
+    appState.gs = { time: 45.0, running: true, sessionPts: 0, hits: 0 };
+    checkBtn.disabled = false;
+    nextTask();
+    appState.blitzTimer = setInterval(() => {
+      const gs = appState.gs;
+      if (appState.screen !== "game" || !gs.running) return;
+      gs.time = Math.max(0, gs.time - 0.1);
+      timerEl.textContent = `Время: ${gs.time.toFixed(1)} с | Попаданий: ${gs.hits}`;
+      timerEl.style.color = gs.time <= 10 ? t("red") : t("cyan");
+      if (gs.time <= 0) {
+        gs.running = false; checkBtn.disabled = true; stopTimers();
+        setFeedback(`⏱ ВРЕМЯ ВЫШЛО!\nСобрано за забег: ${gs.sessionPts} оч. (${gs.hits} попаданий).`, t("yellow"));
+      }
+    }, 100);
+  }
+
+  function nextTask() {
+    const domain = appState.modeCfg.params.domain;
+    const gs = appState.gs;
+    delete gs.hintChord; delete gs.hintBand;
+    if (domain === "interp") {
+      const xs = Math.random() < 0.5 ? [-6, 0, 6] : [-6, 6];
+      const pts = xs.map(x => [x, randInt(-6, 6)]);
+      const tx = randChoice([-3, 3]);
+      Object.assign(gs, { domain, points: pts, targetX: tx, trueY: lagrangeInterpolate(pts, tx), guessY: null });
+      taskEl.textContent = `БЛИЦ-ИНТЕРПОЛЯЦИЯ:\nУкажите высоту кривой при x = ${tx}`;
+    } else if (domain === "approx") {
+      const k = randFloat(-0.7, 0.7), b = randFloat(-2, 2);
+      const pts = range(0, 9).map(i => {
+        const x = round2(-7 + i * 1.75);
+        return [x, round2(clamp(k * x + b + randFloat(-1.3, 1.3), -8, 8))];
+      });
+      const tx = randChoice([-2, 0, 2, 4]);
+      const [bO, kO] = olsPolyFit(pts, 1);
+      Object.assign(gs, { domain, points: pts, targetX: tx, trueY: kO * tx + bO, guessY: null });
+      taskEl.textContent = `БЛИЦ-ТРЕНД:\nУкажите высоту прямой МНК при x = ${tx}`;
+    } else {
+      const k = randFloat(-0.65, 0.65), b = randFloat(-2, 2);
+      const pts = [-7, -5, -3, -1].map(x => [x, round2(k * x + b)]);
+      Object.assign(gs, { domain, points: pts, targetX: 3, trueY: k * 3 + b, guessY: null });
+      taskEl.textContent = "БЛИЦ-ПРОГНОЗ:\nПродолжите траекторию до x = +3";
+    }
+    redrawCanvas();
+  }
+
+  function checkShot() {
+    const gs = appState.gs;
+    if (!gs.running || gs.guessY === null) return;
+    const err = Math.abs(gs.guessY - gs.trueY);
+    const tm = diff().tolMult;
+    if (err <= 0.75 * tm) {
+      const bonusT = err <= 0.35 * tm ? 3.0 : 1.5;
+      gs.time = Math.min(45, gs.time + bonusT);
+      gs.hits++; appState.streak++;
+      const gained = awardPoints(90);
+      gs.sessionPts += gained;
+      spawnParticles(gs.targetX, gs.trueY, t("green"));
+      setFeedback(`ТОЧНО! +${gained} оч. и +${bonusT.toFixed(1)} с!`, t("green"));
+    } else {
+      appState.streak = 0;
+      setFeedback(`Мимо (истина ${gs.trueY.toFixed(2)}). Следующая!`, t("red"));
+    }
+    updateTopStats();
+    nextTask();
+  }
+
+  uiRefs.activeCheck = checkShot;
+  startSession();
+}
+
+/* 3. ENGINEER */
+function setupEngineer(p) {
+  const infoEl = el("div", { class: "task-text" });
+  const statusEl = el("div", { class: "info-box" });
+  const checkBtn = el("button", { class: "btn-green", onClick: check }, "Зафиксировать траекторию ★");
+  const newBtn = el("button", { onClick: newRound }, "Новая схема →");
+  const fbEl = el("div", { class: "feedback-box" }, "Тяните оранжевые узлы (✥) мышью или пальцем.");
+  uiRefs.feedbackEl = fbEl;
+
+  function evalState() {
+    const gs = appState.gs;
+    const pts = [...gs.locked, ...gs.movable].sort((a, b) => a[0] - b[0]);
+    const tol = 0.34 * diff().tolMult;
+    let hits = 0;
+    for (const st of gs.stars) {
+      st[2] = Math.abs(lagrangeInterpolate(pts, st[0]) - st[1]) <= tol;
+      if (st[2]) hits++;
+    }
+    let danger = 0;
+    for (const mn of gs.mines) {
+      const hitM = [-0.25, 0, 0.25].some(dx => Math.hypot(dx, lagrangeInterpolate(pts, mn[0] + dx) - mn[1]) <= 0.55);
+      mn[2] = hitM;
+      if (hitM) danger++;
+    }
+    statusEl.textContent = `Звёзды пойманы: ${hits} / ${gs.stars.length}\nМины: ${danger ? "⚠️ ЗАДЕТА МИНА!" : "Чисто ✓"}`;
+    statusEl.style.color = danger ? t("red") : (hits === gs.stars.length ? t("green") : t("yellow"));
+    return hits === gs.stars.length && danger === 0;
+  }
+
+  function newRound() {
+    checkBtn.disabled = false;
+    const nStars = appState.modeCfg.params.stars || 3;
+    const nMines = appState.modeCfg.params.mines || 0;
+    const starXs = [-5, 0, 5].slice(0, nStars);
+    const mineXs = [-4, 0, 4].slice(0, nMines);
+    for (let attempt = 0; attempt < 250; attempt++) {
+      const xs = [-7, -2.5, 2.5, 7];
+      const secret = xs.map(x => [x, randInt(-5, 5)]);
+      const stars = [];
+      let ok = true;
+      for (const sx of starXs) {
+        const sy = lagrangeInterpolate(secret, sx);
+        if (sy < -7.5 || sy > 7.5) { ok = false; break; }
+        stars.push([sx, sy, false]);
+      }
+      if (!ok) continue;
+      const mines = mineXs.map(mx => {
+        const ty = lagrangeInterpolate(secret, mx);
+        return [mx, round2(ty + (ty < 3 ? 3.2 : -3.2)), false];
+      });
+      appState.gs = {
+        locked: [secret[0], secret[3]],
+        movable: [[secret[1][0], 0], [secret[2][0], 0]],
+        stars, mines, done: false
+      };
+      break;
+    }
+    infoEl.textContent = `Цель: собрать ${nStars} звёзд ★, мин на поле: ${nMines}`;
+    evalState(); redrawCanvas();
+  }
+
+  function check() {
+    const gs = appState.gs;
+    if (gs.done) return;
+    if (evalState()) {
+      gs.done = true; checkBtn.disabled = true; appState.streak++;
+      const gained = awardPoints(150);
+      updateTopStats();
+      for (const [sx, sy] of gs.stars) spawnParticles(sx, sy, t("green"));
+      setFeedback(`ОТЛИЧНО! Траектория построена! +${gained} оч.`, t("green"));
+      redrawCanvas();
+    } else {
+      setFeedback("Соберите все звёзды и не задевайте мины!", t("yellow"));
+    }
+  }
+
+  uiRefs.evalEngineer = evalState;
+  uiRefs.activeCheck = check;
+  p.append(infoEl, statusEl, checkBtn, newBtn, fbEl);
+  newRound();
+}
+
+/* 4. RUNGE */
+function setupRunge(p) {
+  const meterEl = el("div", { class: "info-box" });
+  const checkBtn = el("button", { class: "btn-accent", onClick: check }, "Зафиксировать сетку узлов");
+  const resetBtn = el("button", { onClick: newRound }, "Сбросить узлы ↻");
+  const fbEl = el("div", { class: "feedback-box" }, "Подсказка: узлы Чебышёва сгущаются у границ отрезка.");
+  uiRefs.feedbackEl = fbEl;
+
+  function evalState() {
+    const gs = appState.gs;
+    const pts = [...gs.nodes].sort((a, b) => a[0] - b[0]);
+    let maxA = 0;
+    for (let i = 0; i <= 160; i++) maxA = Math.max(maxA, Math.abs(lagrangeInterpolate(pts, -8 + (16 * i) / 160)));
+    const ok = maxA <= gs.limit;
+    meterEl.textContent = `Пик |P(x)|: ${maxA.toFixed(2)} (порог ≤ ${gs.limit.toFixed(2)})\nСтатус: ${ok ? "КОРИДОР СОБЛЮДЁН ✓" : "ВЫБРОС ЗА ГРАНИЦЫ ✗"}`;
+    meterEl.style.color = ok ? t("green") : t("red");
+    return ok;
+  }
+
+  function newRound() {
+    checkBtn.disabled = false;
+    const lim = appState.settings.difficulty === "easy" ? 7.3 : (appState.settings.difficulty === "hard" ? 5.8 : 6.5);
+    const xs = [-8, -5.3, -2.7, 0, 2.7, 5.3, 8];
+    appState.gs = { nodes: xs.map(x => [x, rungeFn(x)]), limit: lim, done: false };
+    evalState(); redrawCanvas();
+  }
+
+  function check() {
+    const gs = appState.gs;
+    if (gs.done) return;
+    if (evalState()) {
+      gs.done = true; checkBtn.disabled = true; appState.streak++;
+      const gained = awardPoints(160); updateTopStats();
+      spawnParticles(0, 4, t("green"));
+      setFeedback(`БРАВО! Феномен Рунге подавлен! +${gained} оч.`, t("green"));
+      redrawCanvas();
+    } else setFeedback("Сдвиньте внутренние узлы ближе к -8 и +8!", t("yellow"));
+  }
+
+  uiRefs.evalRunge = evalState;
+  uiRefs.activeCheck = check;
+  p.append(
+    el("div", { class: "task-text" }, "Сдвигайте оранжевые узлы по X ближе к краям [-8 и +8], чтобы погасить выбросы полинома 6-й степени!"),
+    meterEl, checkBtn, resetBtn, fbEl
+  );
+  newRound();
+}
+
+/* 5. MISSING_NODE */
+function setupMissingNode(p) {
+  const infoEl = el("div", { class: "info-box" });
+  const checkBtn = el("button", { class: "btn-accent", onClick: check }, "Восстановить узел");
+  const newBtn = el("button", { onClick: newRound }, "Новая таблица →");
+  const fbEl = el("div", { class: "feedback-box" }, "Тяните оранжевый маркер вверх или вниз.");
+  uiRefs.feedbackEl = fbEl;
+
+  function upd() {
+    const gs = appState.gs;
+    const curY = lagrangeInterpolate([...gs.fixed, gs.broken], gs.target[0]);
+    infoEl.textContent = `Высота узла: y = ${fmtSign(gs.broken[1])}\nОтклонение от цели: ${Math.abs(curY - gs.target[1]).toFixed(2)}`;
+  }
+
+  function newRound() {
+    checkBtn.disabled = false;
+    for (let i = 0; i < 200; i++) {
+      const xs = [-6, -2, 2, 6];
+      const ys = xs.map(() => randInt(-5, 5));
+      const secret = xs.map((x, idx) => [x, ys[idx]]);
+      const ty = lagrangeInterpolate(secret, 0);
+      if (ty >= -7 && ty <= 7) {
+        appState.gs = { fixed: [secret[0], secret[2], secret[3]], broken: [-2, 0], trueY: ys[1], target: [0, ty], done: false };
+        break;
+      }
+    }
+    upd(); redrawCanvas();
+  }
+
+  function check() {
+    const gs = appState.gs;
+    if (gs.done) return;
+    gs.done = true; checkBtn.disabled = true;
+    const err = Math.abs(lagrangeInterpolate([...gs.fixed, gs.broken], gs.target[0]) - gs.target[1]);
+    if (err <= 0.25 * diff().tolMult) {
+      const gained = awardPoints(130); appState.streak++;
+      spawnParticles(gs.target[0], gs.target[1], t("green"));
+      setFeedback(`УЗЕЛ ВОССТАНОВЛЕН! Истина y = ${gs.trueY.toFixed(2)}. +${gained} оч.`, t("green"));
+    } else {
+      appState.streak = 0;
+      setFeedback(`Неточно (истинное значение узла y = ${gs.trueY.toFixed(2)}).`, t("red"));
+    }
+    updateTopStats(); redrawCanvas();
+  }
+
+  uiRefs.updMissing = upd;
+  uiRefs.activeCheck = check;
+  p.append(
+    el("div", { class: "task-text" }, "Перетаскивайте повреждённый оранжевый узел вверх/вниз, чтобы полином прошёл через зелёную цель!"),
+    infoEl, checkBtn, newBtn, fbEl
+  );
+  newRound();
+}
+
+/* 6. EXTREMUM */
+function setupExtremum(p) {
+  const posEl = el("div", { class: "info-box" }, "Прицел: кликните на график");
+  const checkBtn = el("button", { class: "btn-accent", onClick: check }, "Проверить вершину");
+  const newBtn = el("button", { onClick: newRound }, "Новая парабола →");
+  const fbEl = el("div", { class: "feedback-box" }, "Кликните в точку вершины параболы.");
+  uiRefs.feedbackEl = fbEl; uiRefs.extPos = posEl;
+
+  function newRound() {
+    checkBtn.disabled = false;
+    const a = randChoice([-0.25, -0.2, 0.2, 0.25]);
+    const vx = randInt(-3, 3), vy = randInt(-5, 5);
+    const fn = x => a * (x - vx) * (x - vx) + vy;
+    appState.gs = { points: [[vx - 4, fn(vx - 4)], [vx + 1, fn(vx + 1)], [vx + 4, fn(vx + 4)]], vertex: [vx, vy], guess: null, done: false };
+    posEl.textContent = "Прицел: кликните на график";
+    redrawCanvas();
+  }
+
+  function check() {
+    const gs = appState.gs;
+    if (gs.done || !gs.guess) return;
+    gs.done = true; checkBtn.disabled = true;
+    const dist = Math.hypot(gs.guess[0] - gs.vertex[0], gs.guess[1] - gs.vertex[1]);
+    if (dist <= 0.65 * diff().tolMult) {
+      const gained = awardPoints(130); appState.streak++;
+      spawnParticles(gs.vertex[0], gs.vertex[1], t("green"));
+      setFeedback(`ТОЧНО В ВЕРШИНУ! (${gs.vertex[0]}; ${gs.vertex[1]}) +${gained} оч.`, t("green"));
+    } else {
+      appState.streak = 0;
+      setFeedback(`Мимо! Истинная вершина в (${gs.vertex[0]}; ${gs.vertex[1]}).`, t("red"));
+    }
+    updateTopStats(); redrawCanvas();
+  }
+
+  uiRefs.activeCheck = check;
+  p.append(el("div", { class: "task-text" }, "По 3 узлам проходит парабола. Кликните в точку её вершины (максимума или минимума)!"), posEl, checkBtn, newBtn, fbEl);
+  newRound();
+}
+
+/* 7. OLS_LINE (L2 / L1 / DRIFT) */
+function calcLineLoss(pts, k, b, metric) {
+  return metric === "L1"
+    ? pts.reduce((s, [x, y]) => s + Math.abs(y - (k * x + b)), 0)
+    : pts.reduce((s, [x, y]) => s + (y - (k * x + b)) ** 2, 0);
+}
+function getOlsKb() {
+  const [[x0, y0], [x1, y1]] = appState.gs.handles;
+  const k = (y1 - y0) / (x1 - x0);
+  return [k, y0 - k * x0];
+}
+
+function setupOlsLine(p) {
+  const metric = appState.modeCfg.params.metric || "L2";
+  const meterEl = el("div", { class: "info-box" });
+  const checkBtn = el("button", { class: "btn-green", onClick: check }, "Проверить линию");
+  const newBtn = el("button", { onClick: newRound }, "Новое облако →");
+  const fbEl = el("div", { class: "feedback-box" }, "Тяните левую и правую оранжевые ручки.");
+  uiRefs.feedbackEl = fbEl;
+
+  function upd() {
+    const [k, b] = getOlsKb();
+    const loss = calcLineLoss(appState.gs.points, k, b, appState.gs.metric);
+    meterEl.textContent = `y = ${fmtSign(k)}x ${fmtSign(b)}\nОшибка (${appState.gs.metric}): ${loss.toFixed(2)}`;
+    return loss;
+  }
+
+  function newRound() {
+    checkBtn.disabled = false;
+    const drift = !!appState.modeCfg.params.drift;
+    const kT = randFloat(-0.8, 0.8), bT = randFloat(-2, 2);
+    const pts = range(0, 10).map(i => {
+      const x = round2(-7 + i * 1.55);
+      const amp = drift ? (0.4 + i * 0.28) : 1.8;
+      return [x, round2(clamp(kT * x + bT + randFloat(-amp, amp), -8.5, 8.5))];
+    });
+    if (metric === "L1") pts[4] = [pts[4][0], round2(clamp(pts[4][1] + 4.8, -8.5, 8.5))];
+    const [bO, kO] = olsPolyFit(pts, 1);
+    appState.gs = { points: pts, handles: [[-7, 0], [7, 0]], optKb: [kO, bO], minLoss: calcLineLoss(pts, kO, bO, metric), metric, done: false };
+    upd(); redrawCanvas();
+  }
+
+  function check() {
+    const gs = appState.gs;
+    if (gs.done) return;
+    gs.done = true; checkBtn.disabled = true;
+    const loss = upd();
+    if (loss / Math.max(0.1, gs.minLoss) <= 1.12 * diff().tolMult) {
+      const gained = awardPoints(130); appState.streak++;
+      spawnParticles(0, 0, t("green"));
+      setFeedback(`ОТЛИЧНО! Ваша ошибка ${loss.toFixed(2)} (эталон ${gs.minLoss.toFixed(2)}). +${gained} оч.`, t("green"));
+    } else {
+      appState.streak = 0;
+      setFeedback(`Можно точнее: ваша ${loss.toFixed(2)} против ${gs.minLoss.toFixed(2)}.`, t("yellow"));
+    }
+    updateTopStats(); redrawCanvas();
+  }
+
+  uiRefs.updOls = upd;
+  uiRefs.activeCheck = check;
+  p.append(
+    el("div", { class: "task-text" }, `Перетаскивайте оранжевые ручки прямой, чтобы минимизировать ${metric === "L2" ? "сумму квадратов S = Σ(y−ŷ)²" : "сумму модулей L1 = Σ|y−ŷ|"}.`),
+    meterEl, checkBtn, newBtn, fbEl
+  );
+  newRound();
+}
+
+/* 8. CENTROID */
+function setupCentroid(p) {
+  const infoEl = el("div", { class: "info-box" }, "Магнит: (0.00; 0.00)");
+  const checkBtn = el("button", { class: "btn-green", onClick: check }, "Проверить центр масс");
+  const newBtn = el("button", { onClick: newRound }, "Новое облако →");
+  const fbEl = el("div", { class: "feedback-box" }, "Тяните оранжевый маркер в центр тяжести точек.");
+  uiRefs.feedbackEl = fbEl; uiRefs.centInfo = infoEl;
+
+  function newRound() {
+    checkBtn.disabled = false;
+    const cx = randFloat(-3.5, 3.5), cy = randFloat(-3.5, 3.5);
+    const pts = range(0, 9).map(() => [round2(clamp(cx + randFloat(-4, 4), -8.5, 8.5)), round2(clamp(cy + randFloat(-3.5, 3.5), -8.5, 8.5))]);
+    const mx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+    const my = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+    const [, kO] = olsPolyFit(pts, 1);
+    appState.gs = { points: pts, trueC: [mx, my], guess: [0, 0], slope: kO, done: false };
+    infoEl.textContent = "Магнит: (0.00; 0.00)";
+    redrawCanvas();
+  }
+
+  function check() {
+    const gs = appState.gs;
+    if (gs.done) return;
+    gs.done = true; checkBtn.disabled = true;
+    const dist = Math.hypot(gs.guess[0] - gs.trueC[0], gs.guess[1] - gs.trueC[1]);
+    if (dist <= 0.65 * diff().tolMult) {
+      const gained = awardPoints(130); appState.streak++;
+      spawnParticles(gs.trueC[0], gs.trueC[1], t("green"));
+      setFeedback(`ТОЧНО! Центроид (${gs.trueC[0].toFixed(2)}; ${gs.trueC[1].toFixed(2)}). +${gained} оч.`, t("green"));
+    } else {
+      appState.streak = 0;
+      setFeedback(`Центроид находился в (${gs.trueC[0].toFixed(2)}; ${gs.trueC[1].toFixed(2)}).`, t("red"));
+    }
+    updateTopStats(); redrawCanvas();
+  }
+
+  uiRefs.activeCheck = check;
+  p.append(el("div", { class: "task-text" }, "Перетащите оранжевый магнит в центр масс (x̄, ȳ) облака точек — через него всегда проходит прямая МНК!"), infoEl, checkBtn, newBtn, fbEl);
+  newRound();
+}
+
+/* 9. OLS_PARABOLA */
+function setupOlsParabola(p) {
+  const meterEl = el("div", { class: "info-box" });
+  const checkBtn = el("button", { class: "btn-green", onClick: check }, "Проверить параболу");
+  const newBtn = el("button", { onClick: newRound }, "Новая дуга →");
+  const fbEl = el("div", { class: "feedback-box" }, "Тяните 3 оранжевые ручки при x = -6, 0, +6.");
+  uiRefs.feedbackEl = fbEl;
+
+  function upd() {
+    const gs = appState.gs;
+    const sse = gs.points.reduce((s, [x, y]) => s + (y - lagrangeInterpolate(gs.handles, x)) ** 2, 0);
+    meterEl.textContent = `Сумма квадратов невязок S: ${sse.toFixed(2)}`;
+    return sse;
+  }
+
+  function newRound() {
+    checkBtn.disabled = false;
+    const a = randChoice([-0.15, 0.15]), b = randFloat(-0.3, 0.3), c = a > 0 ? -3 : 3;
+    const pts = range(0, 10).map(i => {
+      const x = round2(-6.5 + i * 1.45);
+      return [x, round2(clamp(a * x * x + b * x + c + randFloat(-1.1, 1.1), -8.5, 8.5))];
+    });
+    const optC = olsPolyFit(pts, 2);
+    const minSse = pts.reduce((s, [x, y]) => s + (y - evalPoly(optC, x)) ** 2, 0);
+    appState.gs = { points: pts, handles: [[-6, 0], [0, 0], [6, 0]], optC, minSse, done: false };
+    upd(); redrawCanvas();
+  }
+
+  function check() {
+    const gs = appState.gs;
+    if (gs.done) return;
+    gs.done = true; checkBtn.disabled = true;
+    const sse = upd();
+    if (sse <= gs.minSse * 1.25 * diff().tolMult) {
+      const gained = awardPoints(140); appState.streak++;
+      spawnParticles(0, 0, t("green"));
+      setFeedback(`ОТЛИЧНО! S = ${sse.toFixed(2)} (эталон ${gs.minSse.toFixed(2)}). +${gained} оч.`, t("green"));
+    } else {
+      appState.streak = 0;
+      setFeedback(`Эталонная парабола даёт S = ${gs.minSse.toFixed(2)}.`, t("yellow"));
+    }
+    updateTopStats(); redrawCanvas();
+  }
+
+  uiRefs.updPar = upd;
+  uiRefs.activeCheck = check;
+  p.append(el("div", { class: "task-text" }, "Перетаскивайте 3 оранжевые ручки, чтобы подогнать параболу к зашумлённой дуге!"), meterEl, checkBtn, newBtn, fbEl);
+  newRound();
+}
+
+/* 10. OUTLIERS */
+function setupOutliers(p) {
+  const statsEl = el("div", { class: "info-box" });
+  const checkBtn = el("button", { class: "btn-green", onClick: check }, "Подтвердить очистку");
+  const newBtn = el("button", { onClick: newRound }, "Новый набор →");
+  const fbEl = el("div", { class: "feedback-box" }, "Клик по точке: исключить / вернуть.");
+  uiRefs.feedbackEl = fbEl;
+
+  function upd() {
+    const gs = appState.gs;
+    const act = gs.items.filter(it => it.active).map(it => [it.x, it.y]);
+    let rmse = 0;
+    if (act.length >= 2) {
+      const [b, k] = olsPolyFit(act, 1);
+      rmse = Math.sqrt(act.reduce((s, [x, y]) => s + (y - (k * x + b)) ** 2, 0) / act.length);
+    }
+    statsEl.textContent = `Исключено: ${gs.items.length - act.length} (цель: ${gs.outCount})\nОшибка RMSE: ${rmse.toFixed(2)}`;
+  }
+
+  function newRound() {
+    checkBtn.disabled = false;
+    const outN = appState.modeCfg.params.outliers || 3;
+    const noise = appState.modeCfg.params.noise || 0.35;
+    const k = randFloat(-0.7, 0.7), b = randFloat(-1.5, 1.5);
+    const outIdx = new Set(sampleUnique(range(1, 9), outN));
+    const items = range(0, 10).map(i => {
+      const x = round2(-7.5 + i * 1.65);
+      const yc = k * x + b + randFloat(-noise, noise);
+      const y = round2(clamp(outIdx.has(i) ? yc + randChoice([-4.6, 4.6]) : yc, -8.5, 8.5));
+      return { x, y, active: true, isOutlier: outIdx.has(i) };
+    });
+    appState.gs = { items, trueKb: [k, b], outCount: outN, done: false };
+    upd(); redrawCanvas();
+  }
+
+  function check() {
+    const gs = appState.gs;
+    if (gs.done) return;
+    gs.done = true; checkBtn.disabled = true;
+    const found = gs.items.filter(it => it.isOutlier && !it.active).length;
+    const falseA = gs.items.filter(it => !it.isOutlier && !it.active).length;
+    if (found === gs.outCount && falseA === 0) {
+      const gained = awardPoints(140); appState.streak++;
+      setFeedback(`БЕЗУПРЕЧНО! Все ${found} выброса найдены! +${gained} оч.`, t("green"));
+    } else {
+      appState.streak = 0;
+      setFeedback(`Найдено ${found}/${gs.outCount}, лишних отключено: ${falseA}.`, t("red"));
+    }
+    updateTopStats(); redrawCanvas();
+  }
+
+  uiRefs.updOut = upd;
+  uiRefs.activeCheck = check;
+  p.append(el("div", { class: "task-text" }, "Кликайте по аномальным точкам, чтобы исключить их из расчёта МНК!"), statsEl, checkBtn, newBtn, fbEl);
+  newRound();
+}
+
+/* 11. DEGREE */
+function setupDegree(p) {
+  const statsEl = el("div", { class: "info-box" });
+  const degGrid = el("div", { class: "deg-grid" });
+  const checkBtn = el("button", { class: "btn-green", onClick: check }, "Проверить на скрытых данных");
+  const newBtn = el("button", { onClick: newRound }, "Новый эксперимент →");
+  const fbEl = el("div", { class: "feedback-box" }, "Сравните ошибку на обучении и гладкость кривой.");
+  uiRefs.feedbackEl = fbEl;
+
+  const degBtns = {};
+  for (const d of [1, 2, 3, 5, 7]) {
+    const b = el("button", { onClick: () => setDeg(d) }, `d=${d}`);
+    degBtns[d] = b;
+    degGrid.appendChild(b);
+  }
+
+  function setDeg(d) {
+    appState.gs.deg = d;
+    for (const [k, btn] of Object.entries(degBtns)) btn.className = Number(k) === d ? "btn-green" : "";
+    const coeffs = olsPolyFit(appState.gs.train, d);
+    const mse = appState.gs.train.reduce((s, [x, y]) => s + (y - evalPoly(coeffs, x)) ** 2, 0) / appState.gs.train.length;
+    statsEl.textContent = `Степень: d = ${d}\nОшибка обучения (MSE): ${mse.toFixed(3)}`;
+    redrawCanvas();
+  }
+
+  function newRound() {
+    checkBtn.disabled = false;
+    const mode = appState.modeCfg.params.mode || "balance";
+    const trueDeg = mode === "underfit" ? randChoice([2, 3]) : (mode === "overfit" ? randChoice([1, 2]) : randChoice([1, 2, 3]));
+    const fn = trueDeg === 1 ? (x => 0.65 * x - 0.5) : (trueDeg === 2 ? (x => 0.14 * x * x - 3.5) : (x => 0.025 * x * x * x - 0.8 * x));
+    const train = [-7, -5, -3, -1, 1, 3, 5, 7].map(x => [x, round2(fn(x) + randFloat(-0.85, 0.85))]);
+    const test = [-6, -2, 2, 6].map(x => [x, round2(fn(x))]);
+    appState.gs = { trueDeg, trueFn: fn, train, test, deg: 1, done: false };
+    setDeg(1);
+  }
+
+  function check() {
+    const gs = appState.gs;
+    if (gs.done) return;
+    gs.done = true; checkBtn.disabled = true;
+    const coeffs = olsPolyFit(gs.train, gs.deg);
+    const testMse = gs.test.reduce((s, [x, y]) => s + (y - evalPoly(coeffs, x)) ** 2, 0) / gs.test.length;
+    if (gs.deg === gs.trueDeg) {
+      const gained = awardPoints(140); appState.streak++;
+      setFeedback(`ТОЧНО! Истинная степень d = ${gs.trueDeg} (тест MSE = ${testMse.toFixed(2)}). +${gained} оч.`, t("green"));
+    } else {
+      appState.streak = 0;
+      setFeedback(`Ошибка: ${gs.deg > gs.trueDeg ? "переобучение!" : "недообучение!"} Истина d = ${gs.trueDeg}.`, t("red"));
+    }
+    updateTopStats(); redrawCanvas();
+  }
+
+  uiRefs.activeCheck = check;
+  p.append(el("div", { class: "task-text" }, "Переключайте степень d ∈ {1,2,3,5,7} и выберите модель без переобучения:"), degGrid, statsEl, checkBtn, newBtn, fbEl);
+  newRound();
+}
+
+/* 12. R2_GUESS */
+function setupR2Guess(p) {
+  const valEl = el("div", { class: "info-box", style: "text-align:center;" }, "Ваша оценка: R² = 0.50");
+  const rangeEl = el("input", { type: "range", min: "0", max: "1", step: "0.05", value: "0.50" });
+  rangeEl.addEventListener("input", () => { valEl.textContent = `Ваша оценка: R² = ${Number(rangeEl.value).toFixed(2)}`; });
+  const checkBtn = el("button", { class: "btn-green", onClick: check }, "Проверить R²");
+  const newBtn = el("button", { onClick: newRound }, "Новое облако →");
+  const fbEl = el("div", { class: "feedback-box" }, "R² = 1.00 (строго на прямой), R² ≈ 0.00 (хаос).");
+  uiRefs.feedbackEl = fbEl;
+
+  function newRound() {
+    checkBtn.disabled = false;
+    const noise = randChoice([0.25, 0.9, 1.8, 3.2, 5.0]);
+    const k = randChoice([-0.65, 0.65]);
+    const pts = range(0, 12).map(i => {
+      const x = round2(-7.5 + i * 1.35);
+      return [x, round2(clamp(k * x + randFloat(-noise, noise), -8.5, 8.5))];
+    });
+    const [bO, kO] = olsPolyFit(pts, 1);
+    const yMean = pts.reduce((s, [, y]) => s + y, 0) / pts.length;
+    const ssTot = pts.reduce((s, [, y]) => s + (y - yMean) ** 2, 0);
+    const ssRes = pts.reduce((s, [x, y]) => s + (y - (kO * x + bO)) ** 2, 0);
+    appState.gs = { points: pts, kb: [kO, bO], trueR2: clamp(1 - ssRes / Math.max(1e-6, ssTot), 0, 1), done: false };
+    redrawCanvas();
+  }
+
+  function check() {
+    const gs = appState.gs;
+    if (gs.done) return;
+    gs.done = true; checkBtn.disabled = true;
+    const guess = Number(rangeEl.value);
+    if (Math.abs(guess - gs.trueR2) <= 0.14 * diff().tolMult) {
+      const gained = awardPoints(130); appState.streak++;
+      setFeedback(`ОТЛИЧНО! Истинный R² = ${gs.trueR2.toFixed(2)} (ваш ${guess.toFixed(2)}). +${gained} оч.`, t("green"));
+    } else {
+      appState.streak = 0;
+      setFeedback(`Истинный R² = ${gs.trueR2.toFixed(2)} (ваш ${guess.toFixed(2)}).`, t("red"));
+    }
+    updateTopStats(); redrawCanvas();
+  }
+
+  uiRefs.activeCheck = check;
+  p.append(el("div", { class: "task-text" }, "Оцените коэффициент детерминации R² ∈ [0, 1] по разбросу точек вокруг прямой:"), valEl, rangeEl, checkBtn, newBtn, fbEl);
+  newRound();
+}
+
+/* 13. ROCKET */
+function setupRocket(p) {
+  const posEl = el("div", { class: "info-box", style: "color:var(--cyan); text-align:center;" }, "Высота щита: y = +0.00");
+  const launchBtn = el("button", { class: "btn-orange", onClick: launch }, "Запустить зонд 🚀");
+  const newBtn = el("button", { onClick: newRound }, "Следующий зонд →");
+  const fbEl = el("div", { class: "feedback-box" }, "Тяните щит мышью или стрелками ↑ / ↓.");
+  uiRefs.feedbackEl = fbEl; uiRefs.rocketPos = posEl;
+
+  function newRound() {
+    stopTimers(); launchBtn.disabled = false;
+    const quad = !!appState.modeCfg.params.quad;
+    const far = !!appState.modeCfg.params.far;
+    for (let i = 0; i < 250; i++) {
+      let fn;
+      if (!quad) {
+        const k = randFloat(-0.7, 0.7), b = randFloat(-2, 2);
+        fn = x => k * x + b;
+      } else {
+        const a = randFloat(-0.08, 0.08), k = randFloat(-0.4, 0.4), b = randFloat(-1.5, 1.5);
+        fn = x => a * x * x + k * x + b;
+      }
+      const beacons = [-8, -6, -4, -2].map(x => [x, fn(x)]);
+      const tx = far ? 6 : randChoice([3, 4]);
+      const ty = fn(tx);
+      if (beacons.every(([, y]) => y >= -7.5 && y <= 7.5) && ty >= -7.5 && ty <= 7.5) {
+        appState.gs = { fn, beacons, targetX: tx, trueY: ty, shieldY: 0, probeX: -2, flying: false, done: false };
+        break;
+      }
+    }
+    posEl.textContent = "Высота щита: y = +0.00";
+    redrawCanvas();
+  }
+
+  function launch() {
+    const gs = appState.gs;
+    if (gs.flying || gs.done) return;
+    gs.flying = true; launchBtn.disabled = true;
+    const step = () => {
+      if (appState.screen !== "game" || !gs.flying) return;
+      gs.probeX += 0.24;
+      if (gs.probeX >= gs.targetX) {
+        gs.probeX = gs.targetX; gs.flying = false; gs.done = true;
+        if (Math.abs(gs.shieldY - gs.trueY) <= 0.55 * diff().tolMult) {
+          const gained = awardPoints(140); appState.streak++;
+          spawnParticles(gs.targetX, gs.trueY, t("green"));
+          setFeedback(`ПЕРЕХВАТ УСПЕШЕН! Выход y = ${gs.trueY.toFixed(2)}. +${gained} оч.`, t("green"));
+        } else {
+          appState.streak = 0;
+          setFeedback(`Зонд прошёл мимо! Выход в y = ${gs.trueY.toFixed(2)}.`, t("red"));
+        }
+        updateTopStats(); redrawCanvas();
+        return;
+      }
+      redrawCanvas();
+      appState.animFrame = requestAnimationFrame(step);
+    };
+    step();
+  }
+
+  uiRefs.activeCheck = launch;
+  p.append(el("div", { class: "task-text" }, "Перетащите голубой щит по жёлтой границе тумана и запустите зонд!"), posEl, launchBtn, newBtn, fbEl);
+  newRound();
+}
+
+/* 14. CURTAIN */
+function setupCurtain(p) {
+  const listEl = el("div", { class: "radio-list" });
+  const checkBtn = el("button", { class: "btn-orange", onClick: check }, "Открыть шторку будущего 🔮");
+  const newBtn = el("button", { onClick: newRound }, "Новый сценарий →");
+  const fbEl = el("div", { class: "feedback-box" }, "Переключайте модели A, B, C перед открытием.");
+  uiRefs.feedbackEl = fbEl;
+
+  function renderRadios(labels) {
+    listEl.innerHTML = "";
+    labels.forEach((txt, idx) => {
+      const inp = el("input", { type: "radio", name: "curtain_m", value: String(idx), ...(idx === appState.gs.choice ? { checked: "checked" } : {}) });
+      inp.addEventListener("change", () => { appState.gs.choice = idx; redrawCanvas(); });
+      listEl.appendChild(el("label", { class: "radio-item" }, [inp, el("span", {}, txt)]));
+    });
+  }
+
+  function newRound() {
+    checkBtn.disabled = false;
+    const scen = appState.modeCfg.params.scenario || "trend";
+    const xsH = [-7, -6, -5, -4, -3, -2, -1, 0];
+    const xsF = [1, 2, 3, 4, 5];
+    let fn, labels, best, hist, mFns;
+
+    if (scen === "exp") {
+      fn = x => 0.75 * Math.exp(0.36 * x) - 3.5;
+      labels = ["A: Линейный тренд", "B: Квадратичный тренд", "C: Экспоненциальный рост"];
+      best = 2;
+      hist = xsH.map(x => [x, round2(fn(x) + randFloat(-0.2, 0.2))]);
+      const c1 = olsPolyFit(hist, 1), c2 = olsPolyFit(hist, 2);
+      mFns = [x => evalPoly(c1, x), x => evalPoly(c2, x), fn];
+    } else if (scen === "sat") {
+      fn = x => 5.5 * (1 - Math.exp(-0.35 * (x + 7))) - 1.5;
+      labels = ["A: Насыщение (асимптота)", "B: Линейный рост", "C: Полином 5-й степени"];
+      best = 0;
+      hist = xsH.map(x => [x, round2(fn(x) + randFloat(-0.2, 0.2))]);
+      const c1 = olsPolyFit(hist, 1), c5 = olsPolyFit(hist, 5);
+      mFns = [fn, x => evalPoly(c1, x), x => evalPoly(c5, x)];
+    } else {
+      const isQ = scen === "trend" && Math.random() < 0.5;
+      fn = isQ ? (x => 0.08 * x * x + 0.35 * x - 1) : (x => 0.55 * x - 0.5);
+      labels = ["A: Линейный тренд (d=1)", "B: Квадратичный (d=2)", "C: Полином 5-й степени (d=5)"];
+      best = isQ ? 1 : 0;
+      hist = xsH.map(x => [x, round2(fn(x) + randFloat(-0.45, 0.45))]);
+      const c1 = olsPolyFit(hist, 1), c2 = olsPolyFit(hist, 2), c5 = olsPolyFit(hist, 5);
+      mFns = [x => evalPoly(c1, x), x => evalPoly(c2, x), x => evalPoly(c5, x)];
+    }
+
+    appState.gs = { hist, future: xsF.map(x => [x, round2(fn(x))]), mFns, best, choice: 0, revealed: false };
+    renderRadios(labels);
+    redrawCanvas();
+  }
+
+  function check() {
+    const gs = appState.gs;
+    if (gs.revealed) return;
+    gs.revealed = true; checkBtn.disabled = true;
+    if (gs.choice === gs.best) {
+      const gained = awardPoints(140); appState.streak++;
+      spawnParticles(5, gs.future[gs.future.length - 1][1], t("green"));
+      setFeedback(`ВЕРНЫЙ ПРОГНОЗ! Модель идеально предсказала будущее! +${gained} оч.`, t("green"));
+    } else {
+      appState.streak = 0;
+      setFeedback("Выбранная модель отклонилась от реальности за шторкой!", t("red"));
+    }
+    updateTopStats(); redrawCanvas();
+  }
+
+  uiRefs.activeCheck = check;
+  p.append(el("div", { class: "task-text" }, "Примерьте 3 модели на прошлом участке (x ≤ 0) и откройте шторку будущего:"), listEl, checkBtn, newBtn, fbEl);
+  newRound();
+}
+
+/* 15. CORRIDOR */
+function setupCorridor(p) {
+  const infoEl = el("div", { class: "info-box" });
+  const checkBtn = el("button", { class: "btn-orange", onClick: check }, "Зафиксировать коридор");
+  const newBtn = el("button", { onClick: newRound }, "Следующий прогноз →");
+  const fbEl = el("div", { class: "feedback-box" }, "Колёсико мыши или стрелки ← / → меняют ширину Δ.");
+  uiRefs.feedbackEl = fbEl;
+
+  function upd() {
+    const gs = appState.gs;
+    const pot = Math.round(Math.max(35, 165 - gs.halfW * 32) * diff().scoreMult);
+    infoEl.textContent = `x = ${gs.targetX}:  y = ${fmtSign(gs.centerY)} ± ${gs.halfW.toFixed(2)}\nНаграда при попадании: ${pot} оч.`;
+  }
+
+  function modW(d) {
+    const gs = appState.gs;
+    if (gs.done) return;
+    gs.halfW = round2(clamp(gs.halfW + d, 0.3, 4.0));
+    upd(); redrawCanvas();
+  }
+
+  function newRound() {
+    checkBtn.disabled = false;
+    const far = !!appState.modeCfg.params.far;
+    for (let i = 0; i < 250; i++) {
+      const pts = [[-7, randInt(-4, 4)], [-4.5, randInt(-4, 4)], [-2, randInt(-4, 4)]];
+      const tx = far ? 5 : randChoice([2, 3]);
+      const ty = lagrangeInterpolate(pts, tx);
+      if (ty >= -7.5 && ty <= 7.5) {
+        appState.gs = { points: pts, targetX: tx, trueY: ty, centerY: 0, halfW: 1.4, done: false };
+        break;
+      }
+    }
+    upd(); redrawCanvas();
+  }
+
+  function check() {
+    const gs = appState.gs;
+    if (gs.done) return;
+    gs.done = true; checkBtn.disabled = true;
+    if (Math.abs(gs.trueY - gs.centerY) <= gs.halfW) {
+      const gained = awardPoints(Math.max(35, Math.floor(165 - gs.halfW * 32))); appState.streak++;
+      spawnParticles(gs.targetX, gs.trueY, t("green"));
+      setFeedback(`В КОРИДОРЕ! Истина y = ${gs.trueY.toFixed(2)}. +${gained} оч.`, t("green"));
+    } else {
+      appState.streak = 0;
+      setFeedback(`МИМО КОРИДОРА! Истина y = ${gs.trueY.toFixed(2)}.`, t("red"));
+    }
+    updateTopStats(); redrawCanvas();
+  }
+
+  uiRefs.updCorr = upd; uiRefs.modCorr = modW; uiRefs.activeCheck = check;
+  p.append(
+    el("div", { class: "task-text" }, "Тяните центр прогноза вверх/вниз и задайте ширину доверительного интервала ±Δ!"),
+    infoEl,
+    el("div", { class: "btn-row-2" }, [
+      el("button", { onClick: () => modW(-0.2) }, "Сузить (−Δ)"),
+      el("button", { onClick: () => modW(0.2) }, "Расширить (+Δ)"),
+    ]),
+    checkBtn, newBtn, fbEl
+  );
+  newRound();
+}
+
+/* 16. ZERO_CROSS */
+function setupZeroCross(p) {
+  const posEl = el("div", { class: "info-box" }, "Кликните на ось y = 0");
+  const checkBtn = el("button", { class: "btn-orange", onClick: check }, "Зафиксировать точку x₀");
+  const newBtn = el("button", { onClick: newRound }, "Новый график →");
+  const fbEl = el("div", { class: "feedback-box" }, "Перетаскивайте жёлтый маркер вдоль оси y = 0.");
+  uiRefs.feedbackEl = fbEl; uiRefs.zeroPos = posEl;
+
+  function newRound() {
+    checkBtn.disabled = false;
+    const xZero = randInt(3, 8), k = randFloat(-0.75, -0.45);
+    const fn = x => k * (x - xZero);
+    appState.gs = { points: [-7, -5, -3, -1].map(x => [x, round2(fn(x))]), fn, trueX: xZero, guessX: null, done: false };
+    posEl.textContent = "Кликните на ось y = 0";
+    redrawCanvas();
+  }
+
+  function check() {
+    const gs = appState.gs;
+    if (gs.done || gs.guessX === null) return;
+    gs.done = true; checkBtn.disabled = true;
+    if (Math.abs(gs.guessX - gs.trueX) <= 0.55 * diff().tolMult) {
+      const gained = awardPoints(140); appState.streak++;
+      spawnParticles(gs.trueX, 0, t("green"));
+      setFeedback(`ТОЧНО! Обнуление в x = ${gs.trueX.toFixed(2)}. +${gained} оч.`, t("green"));
+    } else {
+      appState.streak = 0;
+      setFeedback(`Мимо! Пересечение нуля в x = ${gs.trueX.toFixed(2)}.`, t("red"));
+    }
+    updateTopStats(); redrawCanvas();
+  }
+
+  uiRefs.activeCheck = check;
+  p.append(el("div", { class: "task-text" }, "Уровень ресурса падает. Кликните на оси X (y = 0) в точку, где тренд обнулится!"), posEl, checkBtn, newBtn, fbEl);
+  newRound();
+}
+
+/* ==================== ПОДСКАЗКИ И ФОРМУЛЫ ==================== */
+
+function onHintClicked() {
+  if (appState.screen !== "game" || !appState.modeCfg) return;
+  const eng = appState.modeCfg.engine;
+  const gs = appState.gs;
+  let msg = "";
+
+  if (eng === "sniper") {
+    gs.hintChord = true;
+    const pts = [...gs.points].sort((a, b) => a[0] - b[0]);
+    const lo = clamp(round2(gs.trueVal - 1.1), -9.5, 9.5);
+    const hi = clamp(round2(gs.trueVal + 1.1), -9.5, 9.5);
+    gs.hintBand = [lo, hi];
+    if (gs.inverse) {
+      msg = `💡 ПОДСКАЗКА:\nПунктир соединяет узлы хордами. Искомый x лежит в интервале [${lo.toFixed(1)}; ${hi.toFixed(1)}].`;
+    } else {
+      const linY = piecewiseLinearInterpolate(pts, gs.target);
+      msg = (linY !== null && pts.length >= 3 && gs.method !== "piecewise")
+        ? `💡 ПОДСКАЗКА:\nНа хорде y ≈ ${linY.toFixed(2)}, кривая проходит ${gs.trueVal > linY ? "ВЫШЕ" : "НИЖЕ"} (диапазон [${lo.toFixed(1)}; ${hi.toFixed(1)}]).`
+        : `💡 ПОДСКАЗКА:\nИстинное значение y находится в зелёном интервале [${lo.toFixed(1)}; ${hi.toFixed(1)}].`;
+    }
+  } else if (eng === "blitz") {
+    gs.hintChord = true;
+    const lo = clamp(round2(gs.trueY - 1.0), -9.5, 9.5);
+    const hi = clamp(round2(gs.trueY + 1.0), -9.5, 9.5);
+    gs.hintBand = [lo, hi];
+    msg = `💡 ПОДСКАЗКА:\nЦелевое значение y лежит в коридоре [${lo.toFixed(1)}; ${hi.toFixed(1)}].`;
+  } else if (eng === "engineer") {
+    const pts = [...gs.locked, ...gs.movable].sort((a, b) => a[0] - b[0]);
+    const unhit = gs.stars.find(s => !s[2]);
+    if (unhit) {
+      const cy = lagrangeInterpolate(pts, unhit[0]);
+      msg = `💡 ПОДСКАЗКА:\nДля звезды (${fmtG(unhit[0])}; ${unhit[1].toFixed(1)}) кривая сейчас на ${cy.toFixed(1)}. Двигайте ${unhit[0] <= 0 ? "левый" : "правый"} узел ${unhit[1] > cy ? "ВВЕРХ ↑" : "ВНИЗ ↓"}.`;
+    } else msg = "💡 ПОДСКАЗКА:\nВсе звёзды уже пойманы! Нажмите «Зафиксировать траекторию».";
+  } else if (eng === "runge") {
+    gs.hintChebyshev = true;
+    msg = "💡 ПОДСКАЗКА:\nЗелёными кольцами отмечены оптимальные узлы Чебышёва — сдвиньте к ним внутренние узлы.";
+  } else if (eng === "missing_node") {
+    const cy = lagrangeInterpolate([...gs.fixed, gs.broken], gs.target[0]);
+    msg = `💡 ПОДСКАЗКА:\nСейчас кривая в ${cy.toFixed(2)}, цель на ${gs.target[1].toFixed(2)}. Тяните узел ${gs.target[1] > cy ? "ВВЕРХ ↑" : "ВНИЗ ↓"}.`;
+  } else if (eng === "extremum") {
+    gs.hintVertexLine = true;
+    msg = `💡 ПОДСКАЗКА:\nЗелёный пунктир отмечает ось симметрии параболы x = ${gs.vertex[0]}.`;
+  } else if (eng === "ols_line") {
+    gs.hintCentroid = true;
+    const mx = gs.points.reduce((s, p) => s + p[0], 0) / gs.points.length;
+    const my = gs.points.reduce((s, p) => s + p[1], 0) / gs.points.length;
+    msg = `💡 ПОДСКАЗКА:\nОптимальная прямая проходит через центр масс (${fmtSign(mx)}; ${fmtSign(my)}) — он отмечен зелёным крестиком.`;
+  } else if (eng === "centroid") {
+    gs.hintCentroidGuide = true;
+    msg = `💡 ПОДСКАЗКА:\nЗелёный пунктир показывает среднее x̄ = ${fmtSign(gs.trueC[0])}. Выровняйте высоту по центру облака.`;
+  } else if (eng === "ols_parabola") {
+    msg = "💡 ПОДСКАЗКА:\nПоставьте крайние ручки на среднюю высоту левых/правых точек, а центральную — в середину дуги при x = 0.";
+  } else if (eng === "outliers") {
+    const idx = gs.items.findIndex(it => it.isOutlier && it.active);
+    if (idx >= 0) {
+      gs.hintOutlierIdx = idx;
+      const pt = gs.items[idx];
+      msg = `💡 ПОДСКАЗКА:\nОбратите внимание на обведённую жёлтым кольцом точку (${pt.x}; ${pt.y}).`;
+    } else msg = "💡 ПОДСКАЗКА:\nВсе выбросы уже отключены! Нажмите «Подтвердить очистку».";
+  } else if (eng === "degree") {
+    msg = `💡 ПОДСКАЗКА:\nПри d > ${gs.trueDeg} кривая начинает изгибаться ради случайного шума. Сравните d = ${gs.trueDeg} и d = 7.`;
+  } else if (eng === "r2_guess") {
+    msg = `💡 ПОДСКАЗКА:\nПо разбросу точек R² находится в диапазоне [${Math.max(0, gs.trueR2 - 0.12).toFixed(2)}; ${Math.min(1, gs.trueR2 + 0.12).toFixed(2)}].`;
+  } else if (eng === "rocket") {
+    gs.hintPreview = true;
+    msg = "💡 ПОДСКАЗКА:\nОранжевым пунктиром показано продолжение траектории в тумане до x = 0.2. Продлите её к жёлтой границе!";
+  } else if (eng === "curtain") {
+    msg = `💡 ПОДСКАЗКА:\nПолиномы высокой степени нестабильны при x > 0. Здесь лучше всего подходит модель ${["A", "B", "C"][gs.best]}.`;
+  } else if (eng === "corridor") {
+    gs.hintChord = true;
+    msg = `💡 ПОДСКАЗКА:\nПо темпу изменения узлов значение на x = ${gs.targetX} ожидается около y ≈ ${fmtSign(gs.trueY)}.`;
+  } else if (eng === "zero_cross") {
+    gs.hintChord = true;
+    const p1 = gs.points[gs.points.length - 2], p2 = gs.points[gs.points.length - 1];
+    const slope = (p2[1] - p1[1]) / (p2[0] - p1[0]);
+    msg = `💡 ПОДСКАЗКА:\nСкорость падения Δy/Δx = ${fmtSign(slope)}. До нуля осталось ≈ ${Math.abs(p2[1] / slope).toFixed(1)} ед. по X.`;
+  }
+
+  setFeedback(msg, t("yellow"));
+  redrawCanvas();
+}
+
+function buildFormulaData() {
+  const eng = appState.modeCfg.engine;
+  const gs = appState.gs;
+  if (eng === "sniper") {
+    const pts = gs.points;
+    const ptsStr = pts.map(p => `(${fmtG(p[0])}; ${fmtG(p[1])})`).join(", ");
+    if (gs.inverse) {
+      return ["ОБРАТНАЯ ИНТЕРПОЛЯЦИЯ X(Y)",
+        "x(y) = x₀ + (x₁ − x₀) · (y − y₀) / (y₁ − y₀)\nДля квадратичного полинома P₂(x) = y_цель применяется метод деления отрезка пополам.",
+        `Узлы: ${ptsStr}\nЦелевой уровень: y_цель = ${fmtG(gs.target)}`];
+    }
+    if (gs.method === "piecewise") {
+      return ["КУСОЧНО-ЛИНЕЙНАЯ ИНТЕРПОЛЯЦИЯ",
+        "На интервале [xᵢ, xᵢ₊₁]:\ny(x) = yᵢ + (yᵢ₊₁ − yᵢ) · (x − xᵢ) / (xᵢ₊₁ − xᵢ)",
+        `Узлы: ${ptsStr}\nТочка расчёта: x = ${fmtG(gs.target)}`];
+    }
+    if (gs.method === "spline") {
+      return ["НАТУРАЛЬНЫЙ КУБИЧЕСКИЙ СПЛАЙН (C²)",
+        "Sᵢ(x) = Mᵢ(xᵢ₊₁−x)³/(6hᵢ) + Mᵢ₊₁(x−xᵢ)³/(6hᵢ) + (yᵢ/hᵢ − Mᵢhᵢ/6)(xᵢ₊₁−x) + (yᵢ₊₁/hᵢ − Mᵢ₊₁hᵢ/6)(x−xᵢ)\nГраничные условия: M₀ = Mₙ = 0 (метод прогонки Томаса).",
+        `Узлы (5): ${ptsStr}\nЦелевая точка: x = ${fmtG(gs.target)}`];
+    }
+    if (pts.length === 2) {
+      const [[x0, y0], [x1, y1]] = pts;
+      return ["ЛИНЕЙНАЯ ИНТЕРПОЛЯЦИЯ (2 УЗЛА)",
+        "y(x) = y₀ + (y₁ − y₀) · (x − x₀) / (x₁ − x₀)",
+        `Подстановка для x = ${fmtG(gs.target)}:\ny(${fmtG(gs.target)}) = ${y0} + (${y1} − ${y0}) · (${fmtG(gs.target)} − ${x0}) / (${x1} − ${x0})`];
+    }
+    const terms = pts.map(([xi, yi], i) => {
+      const num = pts.filter((_, j) => j !== i).map(([xj]) => `(${fmtG(gs.target)}−${fmtG(xj)})`).join("·");
+      const den = pts.filter((_, j) => j !== i).map(([xj]) => `(${fmtG(xi)}−${fmtG(xj)})`).join("·");
+      return `L_${i}: ${fmtG(yi)} · [${num}] / [${den}]`;
+    }).join("\n");
+    return [`ПОЛИНОМ ЛАГРАНЖА (${pts.length} УЗЛА)`,
+      "P(x) = Σ yᵢ · Lᵢ(x),   Lᵢ(x) = Π (x − xⱼ) / (xᵢ − xⱼ)   (j ≠ i)",
+      `Узлы: ${ptsStr}\nСлагаемые для x = ${fmtG(gs.target)}:\n${terms}`];
+  }
+  if (eng === "runge") {
+    return ["ФЕНОМЕН РУНГЕ И УЗЛЫ ЧЕБЫШЁВА",
+      "f(x) − Pₙ(x) = f⁽ⁿ⁺¹⁾(ξ)/(n+1)! · ωₙ₊₁(x)\nУзлы Чебышёва: xₖ = (a+b)/2 + (b−a)/2 · cos((2k−1)π/(2n+2))",
+      "Отрезок [-8; +8], 7 узлов.\nОптимальные X: -7.8, -6.2, -3.5, 0.0, +3.5, +6.2, +7.8."];
+  }
+  if (eng === "extremum") {
+    return ["ВЕРШИНА ПАРАБОЛЫ",
+      "P₂(x) = a·x² + b·x + c\nP₂'(xᵥ) = 2a·xᵥ + b = 0  ⇒  xᵥ = −b / (2a),  yᵥ = P₂(xᵥ)",
+      `Узлы: ${gs.points.map(p => `(${p[0]}; ${p[1]})`).join(", ")}`];
+  }
+  if (eng === "ols_line" || eng === "outliers") {
+    const pts = gs.points || gs.items.filter(it => it.active).map(it => [it.x, it.y]);
+    const n = Math.max(1, pts.length);
+    const mx = pts.reduce((s, p) => s + p[0], 0) / n;
+    const my = pts.reduce((s, p) => s + p[1], 0) / n;
+    const isL1 = gs.metric === "L1";
+    return [isL1 ? "МЕТОД НАИМЕНЬШИХ МОДУЛЕЙ (L1)" : "МЕТОД НАИМЕНЬШИХ КВАДРАТОВ (МНК)",
+      isL1 ? "L₁(k, b) = Σ |yᵢ − (k·xᵢ + b)| → min" : "S(k, b) = Σ (yᵢ − (k·xᵢ + b))² → min\nk = Σ(xᵢ−x̄)(yᵢ−ȳ) / Σ(xᵢ−x̄)²,   b = ȳ − k·x̄",
+      `Активных точек: ${pts.length}\nЦентр масс: x̄ = ${fmtSign(mx)},  ȳ = ${fmtSign(my)}`];
+  }
+  if (eng === "centroid") {
+    return ["ТЕОРЕМА О ЦЕНТРЕ МАСС В МНК",
+      "x̄ = (1/n) · Σ xᵢ,    ȳ = (1/n) · Σ yᵢ",
+      `Точек: ${gs.points.length}\nΣxᵢ = ${gs.points.reduce((s, p) => s + p[0], 0).toFixed(2)},  Σyᵢ = ${gs.points.reduce((s, p) => s + p[1], 0).toFixed(2)}`];
+  }
+  if (eng === "ols_parabola") {
+    return ["КВАДРАТИЧНЫЙ МНК (d = 2)",
+      "ŷ(x) = a₂·x² + a₁·x + a₀\nS = Σ (yᵢ − ŷ(xᵢ))² → min",
+      `Точек в облаке: ${gs.points.length}. Опорные ручки при x = -6, 0, +6.`];
+  }
+  if (eng === "degree") {
+    return ["ОШИБКА MSE И СТЕПЕНЬ ПОЛИНОМА",
+      "MSE(d) = (1/N) · Σ (yᵢ − P_d(xᵢ))²\nМалое d → недообучение. Большое d → переобучение на шуме.",
+      `Обучение: ${gs.train.length} точек, тест: ${gs.test.length} точек.\nТекущая степень: d = ${gs.deg}`];
+  }
+  if (eng === "r2_guess") {
+    return ["КОЭФФИЦИЕНТ ДЕТЕРМИНАЦИИ R²",
+      "R² = 1 − SS_res / SS_tot\nSS_res = Σ(yᵢ − ŷᵢ)²,   SS_tot = Σ(yᵢ − ȳ)²",
+      `Точек в облаке: ${gs.points.length}. R² ∈ [0, 1].`];
+  }
+  if (eng === "rocket") {
+    return ["ЭКСТРАПОЛЯЦИЯ ТРАЕКТОРИИ",
+      "Линейная: y(x) = yₙ + v·(x − xₙ)\nКвадратичная: y(x) = a·x² + b·x + c",
+      `Маяки: ${gs.beacons.map(p => `(${p[0]}; ${p[1].toFixed(1)})`).join(", ")}\nГраница перехвата: x = ${gs.targetX}`];
+  }
+  if (eng === "curtain") {
+    return ["МОДЕЛИ ПРОГНОЗА В БУДУЩЕЕ",
+      "Линейная: k·x + b\nКвадратичная: a·x² + k·x + b\nПолином 5-й ст.: c₅·x⁵ + ... + c₀ (опасен при x > 0)\nЭкспонента: A·e^(αx) + C\nНасыщение: Y_max·(1 − e^(−α(x−x₀))) + Y₀",
+      "История: x ∈ [-7; 0], Прогноз: x ∈ [1; 5]."];
+  }
+  if (eng === "corridor") {
+    return ["ДОВЕРИТЕЛЬНЫЙ КОРИДОР ПРОГНОЗА",
+      "I(x*) = [ŷ(x*) − Δ ,  ŷ(x*) + Δ]",
+      `Узлы: ${gs.points.map(p => `(${p[0]}; ${p[1]})`).join(", ")}\nПрогноз при x = ${gs.targetX}: ${fmtSign(gs.centerY)} ± ${gs.halfW.toFixed(2)}`];
+  }
+  if (eng === "zero_cross") {
+    const p1 = gs.points[gs.points.length - 2], p2 = gs.points[gs.points.length - 1];
+    const k = (p2[1] - p1[1]) / (p2[0] - p1[0]);
+    return ["ТОЧКА ПЕРЕСЕЧЕНИЯ НУЛЯ (y = 0)",
+      "y(x) = yₙ + k·(x − xₙ) = 0  ⇒  x₀ = xₙ − yₙ / k",
+      `Наклон k = (${p2[1]} − ${p1[1]}) / (${p2[0]} − ${p1[0]}) = ${fmtSign(k)}\nПоследний замер: (${p2[0]}; ${p2[1]})`];
+  }
+  return ["МАТЕМАТИЧЕСКАЯ СПРАВКА",
+    "Линейная: y(x) = y₀ + (y₁−y₀)·(x−x₀)/(x₁−x₀)\nПолином Лагранжа: P(x) = Σ yᵢ·Lᵢ(x)\nЛиния МНК: ŷ(x) = k·x + b",
+    `Опорных точек: ${gs.points ? gs.points.length : 0}`];
+}
+
+function onFormulaClicked() {
+  if (appState.screen !== "game" || !appState.modeCfg) return;
+  const [title, generalTex, roundTex] = buildFormulaData();
+  const backdrop = el("div", { class: "modal-backdrop", onClick: e => { if (e.target === backdrop) backdrop.remove(); } });
+  const modal = el("div", { class: "modal" }, [
+    el("div", { class: "modal-header" }, [
+      el("h3", {}, `📐 ${title}`),
+      el("button", { class: "btn-sm", onClick: () => backdrop.remove() }, "✕"),
+    ]),
+    el("div", { class: "modal-body" }, [
+      el("div", {}, [
+        el("div", { class: "modal-section-title", style: "color:var(--cyan);" }, "Общая математическая формула:"),
+        el("div", { class: "modal-code" }, generalTex),
+      ]),
+      el("div", {}, [
+        el("div", { class: "modal-section-title", style: "color:var(--yellow);" }, "Данные текущего раунда:"),
+        el("div", { class: "modal-code" }, roundTex),
+      ]),
+    ]),
+    el("div", { class: "modal-footer" }, [
+      el("button", { class: appState.activeBtnClass, onClick: () => backdrop.remove() }, "Понятно, вернуться к задаче"),
+    ])
+  ]);
+  backdrop.appendChild(modal);
+  document.body.appendChild(backdrop);
+}
+
+/* ==================== POINTER, WHEEL И KEYBOARD ==================== */
+
+function onPointerMove(e) {
+  const [mx, my] = getCanvasPointer(e);
+  if (uiRefs.cursorEl) uiRefs.cursorEl.textContent = `Курсор: (x = ${fmtSign(mx)}, y = ${fmtSign(my)})`;
+  if (appState.dragTarget === null && e.buttons === 0) return;
+  if (appState.modeCfg && !appState.gs.done) handleDragOrClick(mx, my, false);
+}
+
+function onPointerDown(e) {
+  if (!appState.modeCfg || appState.gs.done) return;
+  const [mx, my] = getCanvasPointer(e);
+  handleDragOrClick(mx, my, true);
+}
+
+function onPointerUp() { appState.dragTarget = null; }
+
+function onCanvasWheel(e) {
+  if (appState.screen === "game" && appState.modeCfg?.engine === "corridor" && uiRefs.modCorr) {
+    e.preventDefault();
+    uiRefs.modCorr(e.deltaY < 0 ? 0.2 : -0.2);
+  }
+}
+
+function handleDragOrClick(mx, my, isDown) {
+  const eng = appState.modeCfg.engine;
+  const gs = appState.gs;
+
+  if (eng === "sniper") {
+    const val = round2(clamp(gs.inverse ? mx : my, -9.5, 9.5));
+    gs.guess = val;
+    if (uiRefs.sniperInput) uiRefs.sniperInput.value = val.toFixed(2);
+  } else if (eng === "blitz" && gs.running) {
+    gs.guessY = round2(clamp(my, -9.5, 9.5));
+  } else if (eng === "engineer") {
+    if (isDown) {
+      const idx = gs.movable.findIndex(([px, py]) => Math.hypot(px - mx, py - my) < 0.95);
+      if (idx >= 0) appState.dragTarget = idx;
+      return;
+    }
+    if (appState.dragTarget === null) return;
+    let sx = clamp(Math.round(mx * 2) / 2, -9, 9);
+    const sy = clamp(Math.round(my * 2) / 2, -9, 9);
+    const others = [...gs.locked, ...gs.movable.filter((_, i) => i !== appState.dragTarget)];
+    if (others.some(([ox]) => Math.abs(ox - sx) < 0.6)) sx = gs.movable[appState.dragTarget][0];
+    gs.movable[appState.dragTarget] = [sx, sy];
+    uiRefs.evalEngineer?.();
+  } else if (eng === "runge") {
+    if (isDown) {
+      for (let i = 1; i < gs.nodes.length - 1; i++) {
+        if (Math.hypot(gs.nodes[i][0] - mx, gs.nodes[i][1] - my) < 0.95) { appState.dragTarget = i; return; }
+      }
+      return;
+    }
+    if (appState.dragTarget === null) return;
+    const i = appState.dragTarget;
+    const nx = clamp(round2(mx), gs.nodes[i - 1][0] + 0.45, gs.nodes[i + 1][0] - 0.45);
+    gs.nodes[i] = [nx, rungeFn(nx)];
+    uiRefs.evalRunge?.();
+  } else if (eng === "missing_node") {
+    gs.broken[1] = round2(clamp(my, -8.5, 8.5));
+    uiRefs.updMissing?.();
+  } else if (eng === "extremum") {
+    gs.guess = [round2(mx), round2(my)];
+    if (uiRefs.extPos) uiRefs.extPos.textContent = `Прицел: (${fmtSign(gs.guess[0])}; ${fmtSign(gs.guess[1])})`;
+  } else if (eng === "ols_line" || eng === "ols_parabola") {
+    if (isDown) {
+      const idx = gs.handles.findIndex(([px, py]) => Math.hypot(px - mx, py - my) < 1.15);
+      if (idx >= 0) appState.dragTarget = idx;
+      return;
+    }
+    if (appState.dragTarget === null) return;
+    gs.handles[appState.dragTarget][1] = round2(clamp(my, -9, 9));
+    if (eng === "ols_line") uiRefs.updOls?.(); else uiRefs.updPar?.();
+  } else if (eng === "centroid") {
+    gs.guess = [round2(clamp(mx, -9, 9)), round2(clamp(my, -9, 9))];
+    if (uiRefs.centInfo) uiRefs.centInfo.textContent = `Магнит: (${fmtSign(gs.guess[0])}; ${fmtSign(gs.guess[1])})`;
+  } else if (eng === "outliers" && isDown) {
+    const it = gs.items.find(pt => Math.hypot(pt.x - mx, pt.y - my) < 0.8);
+    if (it) { it.active = !it.active; uiRefs.updOut?.(); }
+  } else if (eng === "rocket") {
+    gs.shieldY = round2(clamp(my, -9, 9));
+    if (uiRefs.rocketPos) uiRefs.rocketPos.textContent = `Высота щита: y = ${fmtSign(gs.shieldY)}`;
+  } else if (eng === "corridor") {
+    gs.centerY = round2(clamp(my, -9, 9));
+    uiRefs.updCorr?.();
+  } else if (eng === "zero_cross") {
+    gs.guessX = round2(clamp(mx, -9.5, 9.5));
+    if (uiRefs.zeroPos) uiRefs.zeroPos.textContent = `Прогноз дедлайна: x = ${fmtSign(gs.guessX)}`;
+  }
+  redrawCanvas();
+}
+
+window.addEventListener("keydown", e => {
+  if (appState.screen !== "game" || !appState.modeCfg) return;
+  if (e.target && (e.target.tagName === "INPUT" && e.target.type === "text")) return;
+  const eng = appState.modeCfg.engine;
+  const gs = appState.gs;
+
+  if (e.key === "Enter") { uiRefs.activeCheck?.(); return; }
+  if (gs.done) return;
+
+  let dx = 0, dy = 0;
+  if (e.key === "ArrowUp") dy = 0.1;
+  else if (e.key === "ArrowDown") dy = -0.1;
+  else if (e.key === "ArrowLeft") dx = -0.1;
+  else if (e.key === "ArrowRight") dx = 0.1;
+  else return;
+  e.preventDefault();
+
+  if (eng === "sniper") {
+    if (gs.inverse && dx) gs.guess = round2(clamp((gs.guess ?? 0) + dx, -9.5, 9.5));
+    else if (!gs.inverse && dy) gs.guess = round2(clamp((gs.guess ?? 0) + dy, -9.5, 9.5));
+    if (uiRefs.sniperInput && gs.guess !== null) uiRefs.sniperInput.value = gs.guess.toFixed(2);
+    redrawCanvas();
+  } else if (eng === "rocket" && dy) {
+    gs.shieldY = round2(clamp(gs.shieldY + dy, -9, 9));
+    if (uiRefs.rocketPos) uiRefs.rocketPos.textContent = `Высота щита: y = ${fmtSign(gs.shieldY)}`;
+    redrawCanvas();
+  } else if (eng === "corridor") {
+    if (dy) { gs.centerY = round2(clamp(gs.centerY + dy, -9, 9)); uiRefs.updCorr?.(); redrawCanvas(); }
+    if (dx) uiRefs.modCorr?.(dx * 2);
+  }
+});
+
+/* ==================== ОТРИСОВКА ИГРОВОГО CANVAS ==================== */
+
+function drawCurve(ctx, fn, x0, x1, color, width = 2.6, dash = []) {
+  ctx.save();
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash);
+  ctx.beginPath();
+  let started = false;
+  for (let i = 0; i <= 220; i++) {
+    const x = x0 + ((x1 - x0) * i) / 220;
+    const y = fn(x);
+    if (y !== null && y >= -10.4 && y <= 10.4) {
+      const [sx, sy] = toScreen(x, y);
+      if (!started) { ctx.moveTo(sx, sy); started = true; } else ctx.lineTo(sx, sy);
+    } else started = false;
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawDot(ctx, x, y, fill, r = 6, label = null, square = false) {
+  const [sx, sy] = toScreen(x, y);
+  ctx.fillStyle = fill; ctx.strokeStyle = t("node_outline"); ctx.lineWidth = 2;
+  ctx.beginPath();
+  if (square) ctx.rect(sx - r, sy - r, r * 2, r * 2);
+  else ctx.arc(sx, sy, r, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+  if (label) {
+    ctx.fillStyle = fill;
+    ctx.font = "bold 11px ui-monospace, monospace";
+    ctx.textAlign = "left";
+    ctx.fillText(label, sx + 9, sy - 9);
+  }
+}
+
+function redrawCanvas() {
+  const ctx = appState.ctx;
+  if (!ctx || appState.screen !== "game" || !appState.modeCfg) return;
+  const w = appState.cw, h = appState.ch, pad = appState.pad;
+  ctx.clearRect(0, 0, w, h);
+
+  // Сетка и оси [-10, 10]
+  ctx.font = "11px ui-monospace, monospace";
+  for (let v = -10; v <= 10; v++) {
+    const [sx] = toScreen(v, 0);
+    const [, sy] = toScreen(0, v);
+    ctx.strokeStyle = v === 0 ? t("axis") : t("grid");
+    ctx.lineWidth = v === 0 ? 2 : 1;
+    ctx.beginPath(); ctx.moveTo(sx, pad); ctx.lineTo(sx, h - pad); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pad, sy); ctx.lineTo(w - pad, sy); ctx.stroke();
+    if (v !== 0 && v % 2 === 0) {
+      ctx.fillStyle = t("muted");
+      ctx.textAlign = "center"; ctx.fillText(String(v), sx, toScreen(0, 0)[1] + 14);
+      ctx.textAlign = "right"; ctx.fillText(String(v), toScreen(0, 0)[0] - 7, sy + 4);
+    }
+  }
+
+  const eng = appState.modeCfg.engine;
+  const gs = appState.gs;
+
+  // Хорды-подсказки
+  if (gs.hintChord && gs.points && gs.points.length >= 2) {
+    const ps = [...gs.points].sort((a, b) => a[0] - b[0]);
+    ctx.save(); ctx.strokeStyle = t("muted"); ctx.lineWidth = 1.6; ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ps.forEach(([x, y], i) => {
+      const [sx, sy] = toScreen(x, y);
+      if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    });
+    ctx.stroke(); ctx.restore();
+  }
+
+  if (eng === "sniper") {
+    ctx.save(); ctx.strokeStyle = t("yellow"); ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+    if (gs.inverse) {
+      const [, tyS] = toScreen(0, gs.target);
+      ctx.beginPath(); ctx.moveTo(pad, tyS); ctx.lineTo(w - pad, tyS); ctx.stroke();
+      ctx.restore();
+      if (gs.hintBand) {
+        const [a] = toScreen(gs.hintBand[0], 0), [b] = toScreen(gs.hintBand[1], 0);
+        ctx.strokeStyle = t("green"); ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(a, tyS); ctx.lineTo(b, tyS); ctx.stroke();
+      }
+    } else {
+      const [txS] = toScreen(gs.target, 0);
+      ctx.beginPath(); ctx.moveTo(txS, pad); ctx.lineTo(txS, h - pad); ctx.stroke();
+      ctx.restore();
+      if (gs.hintBand) {
+        const [, a] = toScreen(0, gs.hintBand[0]), [, b] = toScreen(0, gs.hintBand[1]);
+        ctx.strokeStyle = t("green"); ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(txS, a); ctx.lineTo(txS, b); ctx.stroke();
+      }
+    }
+    if (gs.done) {
+      if (gs.method === "piecewise") drawCurve(ctx, x => piecewiseLinearInterpolate(gs.points, x), -9.5, 9.5, t("purple"), 3);
+      else if (gs.method === "spline") { const sp = computeNaturalSpline(gs.points); drawCurve(ctx, x => evalNaturalSpline(sp, x), -9.5, 9.5, t("purple"), 3); }
+      else drawCurve(ctx, x => lagrangeInterpolate(gs.points, x), -9.5, 9.5, t("purple"), 3);
+      drawDot(ctx, gs.inverse ? gs.trueVal : gs.target, gs.inverse ? gs.target : gs.trueVal, t("green"), 7, `Истина: ${gs.trueVal.toFixed(2)}`);
+    }
+    for (const [x, y] of gs.points) drawDot(ctx, x, y, t("cyan"), 6, `(${fmtG(x)},${fmtG(y)})`);
+    if (gs.guess !== null) drawDot(ctx, gs.inverse ? gs.guess : gs.target, gs.inverse ? gs.target : gs.guess, t("yellow"), 7, `Вы: ${gs.guess.toFixed(2)}`);
+  } else if (eng === "blitz") {
+    const [txS] = toScreen(gs.targetX, 0);
+    ctx.save(); ctx.strokeStyle = t("yellow"); ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(txS, pad); ctx.lineTo(txS, h - pad); ctx.stroke(); ctx.restore();
+    if (gs.hintBand) {
+      const [, a] = toScreen(0, gs.hintBand[0]), [, b] = toScreen(0, gs.hintBand[1]);
+      ctx.strokeStyle = t("green"); ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(txS, a); ctx.lineTo(txS, b); ctx.stroke();
+    }
+    for (const [x, y] of gs.points) drawDot(ctx, x, y, t("cyan"), 6);
+    if (gs.guessY !== null) drawDot(ctx, gs.targetX, gs.guessY, t("yellow"), 7, gs.guessY.toFixed(2));
+  } else if (eng === "engineer") {
+    const pts = [...gs.locked, ...gs.movable].sort((a, b) => a[0] - b[0]);
+    drawCurve(ctx, x => lagrangeInterpolate(pts, x), -9.5, 9.5, t("purple"), 3);
+    for (const [sxM, syM, hit] of gs.stars) {
+      const [px, py] = toScreen(sxM, syM);
+      const col = hit ? t("green") : t("yellow");
+      ctx.strokeStyle = col; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(px, py, 11, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = col; ctx.font = "bold 15px sans-serif"; ctx.textAlign = "center"; ctx.fillText("★", px, py + 5);
+    }
+    for (const [mxM, myM] of gs.mines) {
+      const [px, py] = toScreen(mxM, myM);
+      ctx.fillStyle = t("mine_fill"); ctx.strokeStyle = t("red"); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(px, py, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = t("red"); ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center"; ctx.fillText("☢", px, py + 5);
+    }
+    for (const [x, y] of gs.locked) drawDot(ctx, x, y, t("cyan"), 6, "🔒", true);
+    for (const [x, y] of gs.movable) drawDot(ctx, x, y, t("orange"), 8, "✥");
+  } else if (eng === "runge") {
+    const [xl, yt] = toScreen(-8, gs.limit), [xr, yb] = toScreen(8, -gs.limit);
+    ctx.save(); ctx.fillStyle = t("safe_fill"); ctx.strokeStyle = t("green"); ctx.setLineDash([4, 4]);
+    ctx.fillRect(xl, yt, xr - xl, yb - yt); ctx.strokeRect(xl, yt, xr - xl, yb - yt); ctx.restore();
+    const pts = [...gs.nodes].sort((a, b) => a[0] - b[0]);
+    drawCurve(ctx, x => lagrangeInterpolate(pts, x), -8, 8, t("purple"), 3);
+    if (gs.hintChebyshev) {
+      ctx.save(); ctx.strokeStyle = t("green"); ctx.lineWidth = 2; ctx.setLineDash([3, 2]);
+      for (let k = 1; k < 6; k++) {
+        const cx = -8 * Math.cos((k * Math.PI) / 6);
+        const [px, py] = toScreen(cx, rungeFn(cx));
+        ctx.beginPath(); ctx.arc(px, py, 11, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    gs.nodes.forEach(([x, y], i) => {
+      const edge = i === 0 || i === gs.nodes.length - 1;
+      drawDot(ctx, x, y, edge ? t("cyan") : t("orange"), 7, null, edge);
+    });
+  } else if (eng === "missing_node") {
+    drawCurve(ctx, x => lagrangeInterpolate([...gs.fixed, gs.broken], x), -9, 9, t("purple"), 3);
+    drawDot(ctx, gs.target[0], gs.target[1], t("green"), 8, "Цель ★");
+    for (const [x, y] of gs.fixed) drawDot(ctx, x, y, t("cyan"), 6, null, true);
+    drawDot(ctx, gs.broken[0], gs.broken[1], t("orange"), 8, "✥");
+  } else if (eng === "extremum") {
+    if (gs.hintVertexLine) {
+      const [vxS] = toScreen(gs.vertex[0], 0);
+      ctx.save(); ctx.strokeStyle = t("green"); ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(vxS, pad); ctx.lineTo(vxS, h - pad); ctx.stroke(); ctx.restore();
+    }
+    if (gs.done) {
+      drawCurve(ctx, x => lagrangeInterpolate(gs.points, x), -9.5, 9.5, t("purple"), 3);
+      drawDot(ctx, gs.vertex[0], gs.vertex[1], t("green"), 8, "Вершина");
+    }
+    for (const [x, y] of gs.points) drawDot(ctx, x, y, t("cyan"), 6, `(${x},${y})`);
+    if (gs.guess) drawDot(ctx, gs.guess[0], gs.guess[1], t("yellow"), 7, "Вы");
+  } else if (eng === "ols_line") {
+    const [k, b] = getOlsKb();
+    drawCurve(ctx, x => k * x + b, -9.5, 9.5, t("orange"), 3);
+    ctx.save(); ctx.strokeStyle = t("muted"); ctx.setLineDash([2, 2]);
+    for (const [x, y] of gs.points) {
+      const [sx, sy] = toScreen(x, y), [, syH] = toScreen(x, k * x + b);
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, syH); ctx.stroke();
+    }
+    ctx.restore();
+    for (const [x, y] of gs.points) drawDot(ctx, x, y, t("cyan"), 5);
+    if (gs.hintCentroid) {
+      const mx = gs.points.reduce((s, p) => s + p[0], 0) / gs.points.length;
+      const my = gs.points.reduce((s, p) => s + p[1], 0) / gs.points.length;
+      const [cx, cy] = toScreen(mx, my);
+      ctx.strokeStyle = t("green"); ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx - 10, cy); ctx.lineTo(cx + 10, cy); ctx.moveTo(cx, cy - 10); ctx.lineTo(cx, cy + 10); ctx.stroke();
+    }
+    if (gs.done) drawCurve(ctx, x => gs.optKb[0] * x + gs.optKb[1], -9.5, 9.5, t("green"), 3, [6, 4]);
+    for (const [hx, hy] of gs.handles) drawDot(ctx, hx, hy, t("orange"), 8, "✥");
+  } else if (eng === "centroid") {
+    const [gx, gy] = gs.guess;
+    drawCurve(ctx, x => gy + gs.slope * (x - gx), -9.5, 9.5, t("orange"), 2.4, [5, 3]);
+    if (gs.hintCentroidGuide) {
+      const [mxS] = toScreen(gs.trueC[0], 0);
+      ctx.save(); ctx.strokeStyle = t("green"); ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(mxS, pad); ctx.lineTo(mxS, h - pad); ctx.stroke(); ctx.restore();
+    }
+    for (const [x, y] of gs.points) drawDot(ctx, x, y, t("cyan"), 5);
+    if (gs.done) drawDot(ctx, gs.trueC[0], gs.trueC[1], t("green"), 8, "Центр масс");
+    drawDot(ctx, gx, gy, t("orange"), 8, "✥");
+  } else if (eng === "ols_parabola") {
+    drawCurve(ctx, x => lagrangeInterpolate(gs.handles, x), -9.5, 9.5, t("orange"), 3);
+    for (const [x, y] of gs.points) drawDot(ctx, x, y, t("cyan"), 5);
+    if (gs.done) drawCurve(ctx, x => evalPoly(gs.optC, x), -9.5, 9.5, t("green"), 3, [6, 4]);
+    for (const [hx, hy] of gs.handles) drawDot(ctx, hx, hy, t("orange"), 8, "✥");
+  } else if (eng === "outliers") {
+    const act = gs.items.filter(it => it.active).map(it => [it.x, it.y]);
+    if (act.length >= 2) { const [b, k] = olsPolyFit(act, 1); drawCurve(ctx, x => k * x + b, -9.5, 9.5, t("cyan"), 3); }
+    if (gs.done) drawCurve(ctx, x => gs.trueKb[0] * x + gs.trueKb[1], -9.5, 9.5, t("green"), 2.5, [5, 4]);
+    gs.items.forEach((it, idx) => {
+      if (it.active) {
+        drawDot(ctx, it.x, it.y, t("yellow"), 6);
+        if (idx === gs.hintOutlierIdx) {
+          const [sx, sy] = toScreen(it.x, it.y);
+          ctx.save(); ctx.strokeStyle = t("yellow"); ctx.lineWidth = 2; ctx.setLineDash([3, 2]);
+          ctx.beginPath(); ctx.arc(sx, sy, 12, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        }
+      } else {
+        const [sx, sy] = toScreen(it.x, it.y);
+        ctx.strokeStyle = t("red"); ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(sx - 6, sy - 6); ctx.lineTo(sx + 6, sy + 6); ctx.moveTo(sx - 6, sy + 6); ctx.lineTo(sx + 6, sy - 6); ctx.stroke();
+      }
+    });
+  } else if (eng === "degree") {
+    const coeffs = olsPolyFit(gs.train, gs.deg);
+    drawCurve(ctx, x => evalPoly(coeffs, x), -8.5, 8.5, t("cyan"), 3);
+    if (gs.done) {
+      drawCurve(ctx, gs.trueFn, -8.5, 8.5, t("green"), 2.5, [5, 4]);
+      for (const [x, y] of gs.test) drawDot(ctx, x, y, t("green"), 6, "тест");
+    }
+    for (const [x, y] of gs.train) drawDot(ctx, x, y, t("yellow"), 6);
+  } else if (eng === "r2_guess") {
+    drawCurve(ctx, x => gs.kb[0] * x + gs.kb[1], -9, 9, t("cyan"), 2.5);
+    for (const [x, y] of gs.points) drawDot(ctx, x, y, t("yellow"), 6);
+  } else if (eng === "rocket") {
+    const [xf] = toScreen(-1, 0);
+    ctx.fillStyle = t("curtain"); ctx.globalAlpha = 0.85;
+    ctx.fillRect(xf, pad, w - pad - xf, h - 2 * pad);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = t("muted"); ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("ЗОНА ПОТЕРИ СИГНАЛА", (xf + w - pad) / 2, pad + 20);
+    const [txS] = toScreen(gs.targetX, 0);
+    ctx.save(); ctx.strokeStyle = t("yellow"); ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(txS, pad); ctx.lineTo(txS, h - pad); ctx.stroke(); ctx.restore();
+    if (gs.hintPreview && !gs.done) drawCurve(ctx, gs.fn, -2, 0.2, t("orange"), 2.2, [4, 4]);
+    const [, sySh] = toScreen(gs.targetX, gs.shieldY);
+    ctx.fillStyle = t("cyan"); ctx.strokeStyle = t("node_outline"); ctx.lineWidth = 2;
+    ctx.fillRect(txS - 6, sySh - 17, 12, 34); ctx.strokeRect(txS - 6, sySh - 17, 12, 34);
+    drawCurve(ctx, gs.fn, -8.5, gs.probeX, t("orange"), 3);
+    for (const [x, y] of gs.beacons) drawDot(ctx, x, y, t("yellow"), 6);
+    drawDot(ctx, gs.probeX, gs.fn(gs.probeX), t("orange"), 7, "Зонд");
+  } else if (eng === "curtain") {
+    const [xc] = toScreen(0, 0);
+    if (!gs.revealed) {
+      ctx.fillStyle = t("curtain"); ctx.strokeStyle = t("orange"); ctx.lineWidth = 2;
+      ctx.fillRect(xc, pad, w - pad - xc, h - 2 * pad); ctx.strokeRect(xc, pad, w - pad - xc, h - 2 * pad);
+      ctx.fillStyle = t("orange"); ctx.font = "bold 16px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("ШТОРКА БУДУЩЕГО (x > 0)", (xc + w - pad) / 2, h / 2);
+    }
+    drawCurve(ctx, gs.mFns[gs.choice], -7.5, gs.revealed ? 6 : 0, t("cyan"), 3);
+    for (const [x, y] of gs.hist) drawDot(ctx, x, y, t("yellow"), 6);
+    if (gs.revealed) for (const [x, y] of gs.future) drawDot(ctx, x, y, t("green"), 6, x === 5 ? "факт" : null);
+  } else if (eng === "corridor") {
+    const [txS] = toScreen(gs.targetX, 0);
+    ctx.save(); ctx.strokeStyle = t("yellow"); ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(txS, pad); ctx.lineTo(txS, h - pad); ctx.stroke(); ctx.restore();
+    const [, yHi] = toScreen(0, gs.centerY + gs.halfW);
+    const [, yLo] = toScreen(0, gs.centerY - gs.halfW);
+    ctx.fillStyle = t("corr_fill"); ctx.strokeStyle = t("cyan"); ctx.lineWidth = 2;
+    ctx.fillRect(txS - 14, yHi, 28, yLo - yHi); ctx.strokeRect(txS - 14, yHi, 28, yLo - yHi);
+    drawDot(ctx, gs.targetX, gs.centerY, t("yellow"), 5);
+    if (gs.done) {
+      drawCurve(ctx, x => lagrangeInterpolate(gs.points, x), -8, gs.targetX + 1, t("purple"), 3);
+      drawDot(ctx, gs.targetX, gs.trueY, t("green"), 7, `Истина: ${gs.trueY.toFixed(2)}`);
+    }
+    for (const [x, y] of gs.points) drawDot(ctx, x, y, t("cyan"), 6);
+  } else if (eng === "zero_cross") {
+    if (gs.done) {
+      drawCurve(ctx, gs.fn, -8, gs.trueX + 1.5, t("purple"), 3);
+      drawDot(ctx, gs.trueX, 0, t("green"), 8, `Ноль: ${gs.trueX.toFixed(2)}`);
+    }
+    for (const [x, y] of gs.points) drawDot(ctx, x, y, t("cyan"), 6, `(${x},${y})`);
+    if (gs.guessX !== null) drawDot(ctx, gs.guessX, 0, t("yellow"), 7, `Вы: ${gs.guessX.toFixed(2)}`);
+  }
+
+  // Салют из частиц
+  for (const p of appState.particles) {
+    const r = Math.max(1.5, p.life * 0.14);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+/* ==================== ЗАПУСК ==================== */
+
+loadState();
+applyThemeAndFont();
+showHomeScreen();
+</script>
+</body>
+</html>
